@@ -1898,16 +1898,13 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .mny-dec{font-variant-numeric:tabular-nums}
 /* No full-card light sweep: keep the money reveal animation, not the glow. */
 @media (prefers-reduced-motion:reduce){.mny-out,.mny-in,.ovw-eye.pop::after{animation:none!important}}
-/* Overview → Wealth: matte blue-grey slate in both themes; colour is reserved for financial movement. */
-.ovw{--wx-ink:#f5f7fb;--wx-ink-2:#c4cedb;--wx-b:#354255;--wx-panel:rgba(28,38,52,.82);--wx-panel-2:#354255;--wx-line:#4b596d;--wx-up:#a0cdb3;--wx-down:#f0a8ad;--ovw-accent:#b3c2d5;--ovw-edge:#4b596d;
-  position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 14px;padding:15px 14px 15px 15px;border-radius:24px;
+/* Overview → Wealth: the companion to the monthly budget summary. Shared hero styling follows below. */
+.ovw{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:11px 14px;
   text-decoration:none;color:var(--wx-ink);border:1px solid var(--wx-line);cursor:pointer;-webkit-tap-highlight-color:transparent;
-  background:#2b3646;box-shadow:0 3px 12px rgba(0,0,0,.10);transition:transform .28s var(--spring),border-color .28s var(--ease)}
+  transition:transform .28s var(--spring),border-color .28s var(--ease)}
 .ovw:has(.ovw-hit:hover){border-color:var(--ovw-accent)}
-.ovw-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--ovw-accent);background:var(--wx-panel-2);box-shadow:inset 0 0 0 1px var(--wx-line)}
-.ovw-ic .ic{width:25px;height:25px;stroke-width:2.1}
 .ovw-m{display:flex;flex-direction:column;min-width:0}
-.ovw-l{display:flex;align-items:center;gap:8px;min-width:0;font-size:calc(12.5px*var(--fs,1));font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--wx-ink-2)}
+.ovw-l{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0;font-size:calc(12.5px*var(--fs,1));font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--wx-ink-2)}
 .ovw-d{font-style:normal;letter-spacing:0;text-transform:none;font-size:calc(12px*var(--fs,1));font-weight:700;padding:2px 8px;border-radius:99px;background:var(--wx-panel-2);box-shadow:inset 0 0 0 1px var(--wx-line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ovw-d.up{color:var(--wx-up)}.ovw-d.down{color:var(--wx-down)}
 .ovw-v{display:block;margin-top:2px;font-family:var(--f-display);font-weight:720;font-size:calc(19px*var(--fs,1));letter-spacing:-.028em;line-height:1.15;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
@@ -1922,9 +1919,64 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .ovw-go{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--wx-ink);background:var(--wx-panel-2);box-shadow:inset 0 0 0 1px var(--wx-line);transition:transform .25s var(--spring)}
 .ovw-go .ic{width:19px;height:19px;stroke-width:2.4}
 .ovw-spark{position:absolute;right:0;bottom:0;width:58%;height:46%;z-index:-1;pointer-events:none;color:var(--ovw-accent);opacity:.35;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
-.ovw-spark .a{fill:currentColor;fill-opacity:.12}.ovw-spark .l{fill:none;stroke:currentColor;stroke-width:1.6;stroke-opacity:.55;stroke-linejoin:round;stroke-linecap:round}
-@media (min-width:1024px){.ovw{padding:18px}.ovw-v{font-size:calc(21px*var(--fs,1))}}
+.ovw-spark .a{fill:currentColor;fill-opacity:.08}.ovw-spark .l{fill:none;stroke:currentColor;stroke-width:1.2;stroke-opacity:.45;stroke-linejoin:round;stroke-linecap:round}
+@media (min-width:1024px){.ovw-v{font-size:calc(21px*var(--fs,1))}}
 @media (prefers-reduced-motion:reduce){.ovw,.ovw-go{transition:none}}
+/* Overview hero pair: one mineral-violet surface system. Theme-local, never inherited by Wealth proper.
+   Preserve the gentle depth of the original emerald banner without an emissive colour wash. */
+.ovb,.ovw{
+  --oh-a:#f8f7fc;--oh-b:#eae7f3;--oh-ink:#29243b;--oh-muted:#625a75;
+  --oh-panel:rgba(255,255,255,.55);--oh-control:#e9e5f2;--oh-line:#d3ccdf;
+  --oh-highlight:rgba(255,255,255,.88);--oh-shadow:0 2px 5px rgba(43,34,66,.05),0 10px 24px -16px rgba(43,34,66,.25);
+  --oh-positive:#286c50;--oh-warning:#8a550d;--oh-negative:#a33b49;--oh-accent:#70618c;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ovb,.ovw){
+  --oh-a:#292638;--oh-b:#211e2d;--oh-ink:#f5f1fb;--oh-muted:#c5bbd5;
+  --oh-panel:rgba(15,12,24,.24);--oh-control:#363044;--oh-line:#484153;
+  --oh-highlight:rgba(255,255,255,.075);--oh-shadow:0 2px 6px rgba(0,0,0,.18),0 12px 24px -17px rgba(0,0,0,.55);
+  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#c2b2dc;
+}}
+:root[data-theme="dark"] :is(.ovb,.ovw){
+  --oh-a:#292638;--oh-b:#211e2d;--oh-ink:#f5f1fb;--oh-muted:#c5bbd5;
+  --oh-panel:rgba(15,12,24,.24);--oh-control:#363044;--oh-line:#484153;
+  --oh-highlight:rgba(255,255,255,.075);--oh-shadow:0 2px 6px rgba(0,0,0,.18),0 12px 24px -17px rgba(0,0,0,.55);
+  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#c2b2dc;
+}
+.ovb,.ovw{
+  border-radius:22px;padding:14px 14px 12px;color:var(--oh-ink);
+  background:linear-gradient(155deg,var(--oh-a),var(--oh-b));
+  border:1px solid var(--oh-line);box-shadow:inset 0 1px 0 var(--oh-highlight),var(--oh-shadow);
+}
+.ovb{
+  --ovb-a:var(--oh-a);--ovb-ink:var(--oh-ink);--ovb-ink-2:var(--oh-muted);
+  --ovb-rule:var(--oh-line);--ovb-track:var(--oh-line);--ovb-good:var(--oh-positive);
+  --ovb-warn:var(--oh-warning);--ovb-bad:var(--oh-negative);
+}
+.ovw{
+  --wx-ink:var(--oh-ink);--wx-ink-2:var(--oh-muted);--wx-b:var(--oh-control);
+  --wx-panel:var(--oh-panel);--wx-panel-2:var(--oh-control);--wx-line:var(--oh-line);
+  --wx-up:var(--oh-positive);--wx-down:var(--oh-negative);--ovw-accent:var(--oh-accent);
+}
+.ovb-grid,.ovw-figs{
+  grid-template-columns:repeat(3,minmax(0,1fr));border-radius:13px;
+  background:var(--oh-panel);border:1px solid var(--oh-line);box-shadow:none;overflow:hidden;
+}
+.ovb-grid{margin:11px 0 0}
+.ovb-c,.ovw-f{padding:9px 10px 10px;gap:3px}
+.ovb-cl,.ovw-fl{font-size:calc(12px*var(--fs,1));font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--oh-muted)}
+.ovb-cv,.ovw-f b{font-size:calc(16.5px*var(--fs,1));font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.ovb-eye,.ovb-day,.ovw-l{font-size:calc(12.5px*var(--fs,1));font-weight:650;letter-spacing:.06em}
+@media (max-width:370px){
+  .ovb,.ovw{padding:11px 12px 10px}
+  .ovb-c,.ovw-f{padding:8px 8px 9px}
+  .ovb-cv,.ovw-f b{font-size:calc(15px*var(--fs,1))}
+}
+@media (max-width:359px){.ovw-figs{grid-template-columns:1fr}}
+@media (min-width:760px){
+  .ovb,.ovw{padding:13px 18px 12px}
+  .ovb-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .ovb-c,.ovw-f{padding:10px 12px 11px}
+}
 /* Overview sections fold to a single line (closed by default, remembered on this phone): the label, the one figure
    that matters, a chevron. Open, the full card slides down; the figure moves from the line into the card. */
 .ovx.ovsec{padding:0;interpolate-size:allow-keywords;
@@ -3637,7 +3689,7 @@ function budgetChartHtml(X, T, key) {
 }
 
 /* The way into Wealth from Overview (Wealth left the bottom bar for the Vault, Nov 2026). It sits right under the
-   key figures and wears matte slate: net worth, its last change, liquid money and a faint line of its
+   key figures and shares the monthly summary's surface: net worth, its last change, liquid money and a faint line of its
    history, so it reads as a doorway, not a button. The whole card is one link. */
 function wealthLinkHtml(X) {
   let W = null; try { W = wealthCalc(X); } catch (e) {}
@@ -3655,7 +3707,7 @@ function wealthLinkHtml(X) {
   const figs = has ? `<span class="ovw-figs">${fig('Liquid money', rs(W.liquid))}${fig('Liabilities', rs(-W.debts))}${fig('Gross assets', rs(W.liqAssets + W.nonLiq))}</span>` : '';
   return `<div class="ovw">
     <a class="ovw-hit" href="#wealth" aria-label="Open Wealth"></a>
-    ${spark}<span class="ovw-ic" aria-hidden="true"><svg class="ic"><use href="#i-wealth"/></svg></span>
+    ${spark}
     <span class="ovw-m"><span class="ovw-l">Net worth${dTxt}</span><b class="ovw-v num${has ? '' : ' none'}">${has ? rs(W.nw) : 'Record your balances to see it'}</b></span>
     <span class="ovw-acts">${eyeBtnHtml()}<span class="ovw-go" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span></span>${figs}</div>`;
 }
