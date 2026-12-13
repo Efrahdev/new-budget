@@ -1922,25 +1922,25 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .ovw-spark .a{fill:currentColor;fill-opacity:.08}.ovw-spark .l{fill:none;stroke:currentColor;stroke-width:1.2;stroke-opacity:.45;stroke-linejoin:round;stroke-linecap:round}
 @media (min-width:1024px){.ovw-v{font-size:calc(21px*var(--fs,1))}}
 @media (prefers-reduced-motion:reduce){.ovw,.ovw-go{transition:none}}
-/* Overview hero pair: one mineral-violet surface system. Theme-local, never inherited by Wealth proper.
+/* Overview hero pair: one cool blue-violet surface system. Theme-local, never inherited by Wealth proper.
    Preserve the gentle depth of the original emerald banner without an emissive colour wash. */
 .ovb,.ovw{
-  --oh-a:#f8f7fc;--oh-b:#eae7f3;--oh-ink:#29243b;--oh-muted:#625a75;
-  --oh-panel:rgba(255,255,255,.55);--oh-control:#e9e5f2;--oh-line:#d3ccdf;
-  --oh-highlight:rgba(255,255,255,.88);--oh-shadow:0 2px 5px rgba(43,34,66,.05),0 10px 24px -16px rgba(43,34,66,.25);
-  --oh-positive:#286c50;--oh-warning:#8a550d;--oh-negative:#a33b49;--oh-accent:#70618c;
+  --oh-a:#f5f5fc;--oh-b:#e6e8f7;--oh-ink:#282b43;--oh-muted:#575d7b;
+  --oh-panel:rgba(255,255,255,.55);--oh-control:#e3e6f4;--oh-line:#cdd2e7;
+  --oh-highlight:rgba(255,255,255,.88);--oh-shadow:0 2px 5px rgba(38,43,80,.05),0 10px 24px -16px rgba(38,43,80,.25);
+  --oh-positive:#286c50;--oh-warning:#8a550d;--oh-negative:#a33b49;--oh-accent:#626ca2;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ovb,.ovw){
-  --oh-a:#292638;--oh-b:#211e2d;--oh-ink:#f5f1fb;--oh-muted:#c5bbd5;
-  --oh-panel:rgba(15,12,24,.24);--oh-control:#363044;--oh-line:#484153;
+  --oh-a:#292d45;--oh-b:#202337;--oh-ink:#f2f3fc;--oh-muted:#c1c6df;
+  --oh-panel:rgba(15,18,34,.24);--oh-control:#353b56;--oh-line:#454c67;
   --oh-highlight:rgba(255,255,255,.075);--oh-shadow:0 2px 6px rgba(0,0,0,.18),0 12px 24px -17px rgba(0,0,0,.55);
-  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#c2b2dc;
+  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#b6bfee;
 }}
 :root[data-theme="dark"] :is(.ovb,.ovw){
-  --oh-a:#292638;--oh-b:#211e2d;--oh-ink:#f5f1fb;--oh-muted:#c5bbd5;
-  --oh-panel:rgba(15,12,24,.24);--oh-control:#363044;--oh-line:#484153;
+  --oh-a:#292d45;--oh-b:#202337;--oh-ink:#f2f3fc;--oh-muted:#c1c6df;
+  --oh-panel:rgba(15,18,34,.24);--oh-control:#353b56;--oh-line:#454c67;
   --oh-highlight:rgba(255,255,255,.075);--oh-shadow:0 2px 6px rgba(0,0,0,.18),0 12px 24px -17px rgba(0,0,0,.55);
-  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#c2b2dc;
+  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#b6bfee;
 }
 .ovb,.ovw{
   border-radius:22px;padding:14px 14px 12px;color:var(--oh-ink);
@@ -2341,6 +2341,31 @@ body[data-view="contacts"] main{padding:0}
 .vrem-f{display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:var(--fill)}
 .vrem-f .two{display:flex;flex-wrap:wrap;gap:10px}.vrem-f .two>label{flex:1 1 150px;min-width:0;display:grid}
 .vrem-f input[type=date]{width:100%}
+/* Overview only: remove ambient emerald and decorative green fills.
+   Status text, dots and quantitative chart segments retain their financial meaning. */
+body[data-view="overview"]{--aura-1:rgba(104,112,183,.07);--aura-2:rgba(112,103,179,.05);--aura-3:transparent}
+#v-overview{
+  --accent:#5968a5;--accent-soft:rgba(89,104,165,.10);--accent-line:rgba(89,104,165,.32);
+  --btn-a:#6575b5;--btn-b:#535f99;--ov-surface:rgba(104,112,183,.045);
+  --ov-chip:rgba(104,112,183,.10);--ov-chip-line:rgba(104,112,183,.22);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #v-overview{
+  --accent:#b2baf0;--accent-soft:rgba(148,157,219,.13);--accent-line:rgba(148,157,219,.38);
+  --btn-a:#6672af;--btn-b:#535e96;--ov-surface:rgba(148,157,219,.055);
+  --ov-chip:rgba(148,157,219,.11);--ov-chip-line:rgba(148,157,219,.25);
+}}
+:root[data-theme="dark"] #v-overview{
+  --accent:#b2baf0;--accent-soft:rgba(148,157,219,.13);--accent-line:rgba(148,157,219,.38);
+  --btn-a:#6672af;--btn-b:#535e96;--ov-surface:rgba(148,157,219,.055);
+  --ov-chip:rgba(148,157,219,.11);--ov-chip-line:rgba(148,157,219,.25);
+}
+#v-overview .ovx{background:linear-gradient(150deg,var(--ov-surface),transparent 75%),var(--sheet)}
+#v-overview .ovx.ovsec.bchart{background:var(--sheet)}
+#v-overview .ovx-badge{background:var(--ov-chip);box-shadow:inset 0 0 0 1px var(--ov-chip-line)}
+#v-overview .ovx-chip.up,#v-overview .ovx-chip.good,#v-overview .ovx-cap.u0{background:var(--ov-chip);box-shadow:inset 0 0 0 1px var(--ov-chip-line)}
+#v-overview .ovx-bill.cur.t-good{background:var(--ov-chip);box-shadow:inset 0 0 0 1px var(--ov-chip-line)}
+#v-overview .eav.inc{background:var(--ov-chip)}
+#v-overview .inst .mt-ic{background:var(--ov-chip);color:var(--accent);box-shadow:none}
 </style>
 </head>
 <body>
