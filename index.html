@@ -1958,7 +1958,8 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
    bar under them across the full width. From 460px of card: name, bar and amount side by side, in fixed columns.
    Either way every bar starts and ends in the same place, so a budget's track is always the same length (full = its
    budget) and the even-pace marks line up into one line running down the card. */
-.bchart{--wash:#6366f1;--wash2:#0ea5e9;container-type:inline-size}
+.bchart{--bc-h:5px;--bc-good:color-mix(in srgb,var(--good) 62%,var(--ink-3));--bc-warn:color-mix(in srgb,var(--warn) 62%,var(--ink-3));--bc-bad:color-mix(in srgb,var(--bad) 62%,var(--ink-3));--bc-pur:color-mix(in srgb,var(--pur) 62%,var(--ink-3));container-type:inline-size}
+.ovx.ovsec.bchart{background:var(--sheet)}
 .bchart .ovsec-b{padding:0 16px 8px}
 .bc-hd{position:relative;height:16px;margin-top:-4px;font-size:calc(11.5px*var(--fs,1));font-weight:650;color:var(--ink-3);letter-spacing:.01em}
 .bc-hd .bc-bar{position:relative;display:block;height:100%}
@@ -1977,20 +1978,20 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .bc-v b.bad{color:var(--bad-ink)}
 .bc-v small{font-size:calc(12px*var(--fs,1));font-weight:600;color:var(--ink-3);line-height:1.25}
 .bc-v small.bad{color:var(--bad-ink)}.bc-v small.warn{color:var(--warn-ink)}.bc-v small.under{color:var(--ink-2)}
-.bc-bar{grid-area:b;position:relative;display:flex;align-items:center;min-width:0;height:10px}
-.bc-tr{position:relative;flex:0 0 auto;height:10px;border-radius:99px;background:var(--fill);overflow:hidden}
+.bc-bar{grid-area:b;position:relative;display:flex;align-items:center;min-width:0;height:var(--bc-h)}
+.bc-tr{position:relative;flex:0 0 auto;height:var(--bc-h);border-radius:99px;background:var(--fill);overflow:hidden}
 .bc-tr i{display:block;height:100%;border-radius:99px;background:var(--ink-3);transition:width .7s var(--ease)}
-.bc-tr i.good{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 75%,#fff),var(--good))}
-.bc-tr i.warn{background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 70%,#fff),var(--warn))}
-.bc-tr i.bad{background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 75%,#fff),var(--bad))}
-.bc-tr i.pur{background:linear-gradient(90deg,color-mix(in srgb,var(--pur) 70%,#fff),var(--pur))}
+.bc-tr i.good{background:var(--bc-good)}
+.bc-tr i.warn{background:var(--bc-warn)}
+.bc-tr i.bad{background:var(--bc-bad)}
+.bc-tr i.pur{background:var(--bc-pur)}
 .bc-tr i.none{background:transparent}
 /* over budget: a second red piece past the end of the track, a hairline gap after it; cut with a ragged edge past BC_CAP */
-.bc-ov{position:absolute;top:0;height:10px;box-sizing:border-box;border-left:2px solid transparent;background:var(--bad) padding-box;border-radius:0 99px 99px 0;background-clip:padding-box}
-.bc-ov.cut{border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 25%,100% 50%,calc(100% - 4px) 75%,100% 100%,0 100%)}
-.bc-pace{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);opacity:.55;z-index:1;pointer-events:none}
+.bc-ov{position:absolute;top:0;height:var(--bc-h);box-sizing:border-box;border-left:1px solid transparent;background:var(--bc-bad) padding-box;border-radius:0 99px 99px 0;background-clip:padding-box}
+.bc-ov.cut{border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 2px) 25%,100% 50%,calc(100% - 2px) 75%,100% 100%,0 100%)}
+.bc-pace{position:absolute;top:-3px;bottom:-3px;width:1px;margin-left:-.5px;border-radius:1px;background:var(--ink);opacity:.45;z-index:1;pointer-events:none}
 .bc-disc{margin-top:4px;border-top:1px solid var(--rule);border-radius:0 0 12px 12px;padding-top:9px}
-.bc-disc .bc-pace{opacity:.4}
+.bc-disc .bc-pace{opacity:.35}
 .bc-out{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:4px;padding:8px 0 2px;border-top:1px solid var(--rule);font-size:calc(13px*var(--fs,1));color:var(--ink-2)}
 .bc-ol{display:inline-flex;align-items:baseline;font-weight:650;color:var(--pur-ink)}
 .bc-oi{cursor:pointer;font-weight:550;border-radius:6px}.bc-oi b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -2010,8 +2011,8 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
   .bc-n,.bc-v{align-self:center}
   .bc-v{flex-direction:column;align-items:flex-end;gap:1px}
   .bc-bar{height:auto}
-  .bc-ov{top:50%;margin-top:-5px}
-  .bc-pace{top:0;bottom:0;opacity:.4}
+  .bc-ov{top:50%;margin-top:calc(var(--bc-h) / -2)}
+  .bc-pace{top:0;bottom:0;opacity:.35}
   .bc-disc .bc-pace{top:30%;bottom:30%}
   .bc-disc{padding-top:4px;min-height:46px}
   .bc-hd{display:grid;grid-template-columns:var(--bc-nw) minmax(0,1fr) var(--bc-vw);column-gap:14px;padding:0 6px;margin-left:-6px;margin-right:-6px}
