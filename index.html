@@ -2354,6 +2354,18 @@ body[data-view="overview"]{--aura-1:rgba(79,70,229,.055);--aura-2:rgba(49,46,129
 #v-overview .ovx-bill.cur.t-good{background:var(--ov-chip);box-shadow:inset 0 0 0 1px var(--ov-chip-line)}
 #v-overview .eav.inc{background:var(--ov-chip)}
 #v-overview .inst .mt-ic{background:var(--ov-chip);color:var(--accent);box-shadow:none}
+/* Compact monetary figures: keep the number in its own node for fitting, masking and reveal animation. */
+.ovw .wealth-unit,.wx-hero .wealth-unit{display:block;font-family:var(--f-body);font-size:calc(10px*var(--fs,1));font-weight:600;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;color:var(--wx-ink-2)}
+.ovw-f .num,.ovw-m .num,.wx-nw .num,.wx-chip .num{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.ovw-f .ovw-fl{font-size:calc(11px*var(--fs,1));letter-spacing:.025em}
+.ovw-d,.wx-delta{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.2}
+.ovw-d .wealth-unit,.wx-delta .wealth-unit{color:inherit;font-size:calc(9px*var(--fs,1));opacity:.86}
+.wx-nw .num{font-weight:750;font-size:inherit;line-height:1.1}
+.wx-nw .wealth-unit{margin-top:4px}
+.wx-chip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"l v" "l s"}
+.wx-chip .wealth-unit{grid-area:s;text-align:right}
+@media (min-width:760px){.wx-chip{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "v" "s"}.wx-chip .wealth-unit{text-align:left}}
+@media (max-width:370px){.ovw-f .num{font-size:calc(14px*var(--fs,1))}.ovw-f .ovw-fl{font-size:calc(10px*var(--fs,1))}}
 </style>
 </head>
 <body>
@@ -3704,6 +3716,18 @@ function budgetChartHtml(X, T, key) {
 /* The way into Wealth from Overview (Wealth left the bottom bar for the Vault, Nov 2026). It sits right under the
    key figures and shares the monthly summary's surface: net worth, its last change, liquid money and a faint line of its
    history, so it reads as a doorway, not a button. The whole card is one link. */
+// Wealth summaries only: display Indian units, without rounding the underlying balances.
+function wealthAmount(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return {text: '—', unit: ''};
+  const a = Math.abs(n), crore = a >= 1e7 || Math.round(a / 100) >= 100000;
+  const scaled = a / (crore ? 1e7 : 1e5);
+  return {text: (n < 0 ? '−' : '') + '₹' + scaled.toFixed(3), unit: crore ? 'crore' : 'lakh'};
+}
+function wealthFigure(v, cls = '') {
+  const a = wealthAmount(v);
+  return `<b class="num fit${cls ? ' ' + cls : ''}">${a.text}</b><small class="wealth-unit">${a.unit}</small>`;
+}
 function wealthLinkHtml(X) {
   let W = null; try { W = wealthCalc(X); } catch (e) {}
   const has = !!(W && W.hasAny), ser = has ? W.series.slice(-12) : [];
@@ -3714,14 +3738,14 @@ function wealthLinkHtml(X) {
     const line = vs.map((v, i) => (i ? 'L' : 'M') + ((i / (vs.length - 1)) * 100).toFixed(1) + ' ' + (34 - ((v - lo) / span) * 26).toFixed(1)).join(' ');
     spark = `<svg class="ovw-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${line} L100 36 L0 36Z"/><path class="l" d="${line}" vector-effect="non-scaling-stroke"/></svg>`;
   }
-  const dTxt = delta != null && Math.abs(delta) >= 1 ? `<em class="ovw-d ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${rs(Math.abs(delta))}</em>` : '';
+  const dTxt = delta != null && Math.abs(delta) >= 1 ? `<em class="ovw-d ${delta >= 0 ? 'up' : 'down'}"><span class="num">${delta >= 0 ? '▲' : '▼'} ${wealthAmount(Math.abs(delta)).text}</span><small class="wealth-unit">${wealthAmount(Math.abs(delta)).unit}</small></em>` : '';
   // The same figures as the Wealth hero, all together, at a calm size.
-  const fig = (l, v) => `<span class="ovw-f"><span class="ovw-fl">${l}</span><b class="num">${v}</b></span>`;
-  const figs = has ? `<span class="ovw-figs">${fig('Liquid money', rs(W.liquid))}${fig('Liabilities', rs(-W.debts))}${fig('Gross assets', rs(W.liqAssets + W.nonLiq))}</span>` : '';
+  const fig = (l, v) => `<span class="ovw-f"><span class="ovw-fl">${l}</span>${wealthFigure(v)}</span>`;
+  const figs = has ? `<span class="ovw-figs">${fig('Liquid Net', W.liquid)}${fig('Liabilities', -W.debts)}${fig('Gross assets', W.liqAssets + W.nonLiq)}</span>` : '';
   return `<div class="ovw">
     <a class="ovw-hit" href="#wealth" aria-label="Open Wealth"></a>
     ${spark}
-    <span class="ovw-m"><span class="ovw-l">Net worth${dTxt}</span><b class="ovw-v num${has ? '' : ' none'}">${has ? rs(W.nw) : 'Record your balances to see it'}</b></span>
+    <span class="ovw-m"><span class="ovw-l">Net worth${dTxt}</span>${has ? wealthFigure(W.nw, 'ovw-v') : '<b class="ovw-v none">Record your balances to see it</b>'}</span>
     <span class="ovw-acts">${eyeBtnHtml()}<span class="ovw-go" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span></span>${figs}</div>`;
 }
 // The eye: open when amounts show; closed with a slash when they are hidden. The slash draws itself and the iris
@@ -3744,6 +3768,7 @@ function maskMoney(root) {
   while ((n = w.nextNode())) if (n.nodeValue.includes('₹')) ns.push(n);
   ns.forEach(t => { t.nodeValue = t.nodeValue.replace(MONEY_RE, '₹XXX'); });
   root.querySelectorAll('[aria-label*="₹"],[title*="₹"]').forEach(el => ['aria-label', 'title'].forEach(a => { const v = el.getAttribute(a); if (v) el.setAttribute(a, v.replace(MONEY_RE, '₹XXX')); }));
+  root.querySelectorAll('.wealth-unit').forEach(el => { el.textContent = 'INR'; }); // the unit must not reveal the hidden amount's scale
   root.querySelectorAll('[data-count]').forEach(el => el.removeAttribute('data-count'));
 }
 function eyeState() {} // the eye lives in the Wealth banner and is drawn with it (eyeBtnHtml)
@@ -3950,19 +3975,17 @@ function wxCardHtml(Ls) {
   </a>`;
 }
 function renderWealth(X) {
-  const W0 = wealthCalc(X), {accts, nw, liquid, debts, hasAny, cardLs, cardOwed, bl, series, cover} = W0;
+  const W0 = wealthCalc(X), {accts, nw, liquid, debts, hasAny, cardLs, cardOwed, bl, series} = W0;
   const gross = W0.liqAssets + W0.nonLiq;
   const last = series[series.length - 1], prev = series[series.length - 2];
   const delta = last && prev ? last.nw - prev.nw : null, pct = delta != null && prev.nw ? delta / Math.abs(prev.nw) * 100 : null;
-  const coverTxt = cover == null ? '' : cover >= 1 ? `${Math.floor(cover)} month${Math.floor(cover) === 1 ? '' : 's'} of spending` : 'Under a month of spending';
   const hero = `<section class="wx-hero">
-    <div class="wx-top"><span class="wx-lbl">Net worth</span>${delta != null ? `<span class="wx-delta ${delta >= 0 ? 'up' : 'down'}" title="${esc(fmtDM(last.date))} against ${esc(fmtDM(prev.date))}">${delta >= 0 ? '▲' : '▼'} ${rs(Math.abs(delta))}${pct != null ? ` · ${Math.abs(pct).toFixed(1)}%` : ''} <span class="wx-since">since ${esc(fmtDM(prev.date))}</span></span>` : ''}</div>
-    <div class="wx-nw fit"${whyAttr('w-nw')}>${rs(nw)}</div>
-    <div class="wx-sub">Liquid money + non-liquid assets</div>
+    <div class="wx-top"><span class="wx-lbl">Net worth</span>${delta != null ? `<span class="wx-delta ${delta >= 0 ? 'up' : 'down'}" title="${esc(fmtDM(last.date))} against ${esc(fmtDM(prev.date))}${pct != null ? ` · ${Math.abs(pct).toFixed(1)}%` : ''}"><span class="num">${delta >= 0 ? '▲' : '▼'} ${wealthAmount(Math.abs(delta)).text}${pct != null ? ` · ${Math.abs(pct).toFixed(1)}%` : ''}</span><small class="wealth-unit">${wealthAmount(Math.abs(delta)).unit}</small></span>` : ''}</div>
+    <div class="wx-nw"${whyAttr('w-nw')}>${wealthFigure(nw)}</div>
     <div class="wx-chips">
-      <div class="wx-chip"${whyAttr('w-liq')}><span>Liquid money</span><b>${rs(liquid)}</b>${coverTxt ? `<small>${coverTxt}</small>` : '<small>After liabilities and budgets still to spend</small>'}</div>
-      <div class="wx-chip"${whyAttr('w-debt')}><span>Liabilities</span><b>${rs(-debts)}</b><small>Loans, cards, money owed</small></div>
-      <div class="wx-chip"${whyAttr('w-gross')}><span>Gross assets</span><b>${rs(gross)}</b><small>Before liabilities</small></div>
+      <div class="wx-chip"${whyAttr('w-liq')}><span>Liquid Net</span>${wealthFigure(liquid)}</div>
+      <div class="wx-chip"${whyAttr('w-debt')}><span>Liabilities</span>${wealthFigure(-debts)}</div>
+      <div class="wx-chip"${whyAttr('w-gross')}><span>Gross assets</span>${wealthFigure(gross)}</div>
     </div></section>`;
   const ccHtml = wxCardHtml(cardLs);
   const v = a => X.latest[a.id] ? X.latest[a.id].v : 0;
