@@ -1922,29 +1922,17 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .ovw-spark .a{fill:currentColor;fill-opacity:.08}.ovw-spark .l{fill:none;stroke:currentColor;stroke-width:1.2;stroke-opacity:.45;stroke-linejoin:round;stroke-linecap:round}
 @media (min-width:1024px){.ovw-v{font-size:calc(21px*var(--fs,1))}}
 @media (prefers-reduced-motion:reduce){.ovw,.ovw-go{transition:none}}
-/* Overview hero pair: one cool blue-violet surface system. Theme-local, never inherited by Wealth proper.
-   Preserve the gentle depth of the original emerald banner without an emissive colour wash. */
+/* Overview hero pair: the exact indigo gradient of Credit Cards' Total owed card.
+   Keep the existing shared layout; this is a colour-only change. */
 .ovb,.ovw{
-  --oh-a:#f5f5fc;--oh-b:#e6e8f7;--oh-ink:#282b43;--oh-muted:#575d7b;
-  --oh-panel:rgba(255,255,255,.55);--oh-control:#e3e6f4;--oh-line:#cdd2e7;
-  --oh-highlight:rgba(255,255,255,.88);--oh-shadow:0 2px 5px rgba(38,43,80,.05),0 10px 24px -16px rgba(38,43,80,.25);
-  --oh-positive:#286c50;--oh-warning:#8a550d;--oh-negative:#a33b49;--oh-accent:#626ca2;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ovb,.ovw){
-  --oh-a:#292d45;--oh-b:#202337;--oh-ink:#f2f3fc;--oh-muted:#c1c6df;
-  --oh-panel:rgba(15,18,34,.24);--oh-control:#353b56;--oh-line:#454c67;
-  --oh-highlight:rgba(255,255,255,.075);--oh-shadow:0 2px 6px rgba(0,0,0,.18),0 12px 24px -17px rgba(0,0,0,.55);
-  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#b6bfee;
-}}
-:root[data-theme="dark"] :is(.ovb,.ovw){
-  --oh-a:#292d45;--oh-b:#202337;--oh-ink:#f2f3fc;--oh-muted:#c1c6df;
-  --oh-panel:rgba(15,18,34,.24);--oh-control:#353b56;--oh-line:#454c67;
-  --oh-highlight:rgba(255,255,255,.075);--oh-shadow:0 2px 6px rgba(0,0,0,.18),0 12px 24px -17px rgba(0,0,0,.55);
-  --oh-positive:#a0cdb3;--oh-warning:#e7c285;--oh-negative:#efa4ad;--oh-accent:#b6bfee;
+  --oh-a:#0f172a;--oh-b:#312e81;--oh-ink:#fff;--oh-muted:#e0e3f8;
+  --oh-panel:rgba(0,0,0,.12);--oh-control:#312e81;--oh-line:rgba(255,255,255,.19);
+  --oh-highlight:rgba(255,255,255,.10);--oh-shadow:0 2px 6px rgba(15,23,42,.13),0 12px 25px -17px rgba(15,23,42,.45);
+  --oh-positive:#d0f5dc;--oh-warning:#ffe4b0;--oh-negative:#ffd7dd;--oh-accent:#e0e7ff;
 }
 .ovb,.ovw{
   border-radius:22px;padding:14px 14px 12px;color:var(--oh-ink);
-  background:linear-gradient(155deg,var(--oh-a),var(--oh-b));
+  background:radial-gradient(120% 140% at 100% 0%,#4f46e5 0%,transparent 55%),linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#312e81 100%);
   border:1px solid var(--oh-line);box-shadow:inset 0 1px 0 var(--oh-highlight),var(--oh-shadow);
 }
 .ovb{
@@ -2343,24 +2331,24 @@ body[data-view="contacts"] main{padding:0}
 .vrem-f input[type=date]{width:100%}
 /* Overview only: remove ambient emerald and decorative green fills.
    Status text, dots and quantitative chart segments retain their financial meaning. */
-body[data-view="overview"]{--aura-1:rgba(104,112,183,.07);--aura-2:rgba(112,103,179,.05);--aura-3:transparent}
+body[data-view="overview"]{--aura-1:rgba(79,70,229,.055);--aura-2:rgba(49,46,129,.035);--aura-3:transparent}
 #v-overview{
-  --accent:#5968a5;--accent-soft:rgba(89,104,165,.10);--accent-line:rgba(89,104,165,.32);
-  --btn-a:#6575b5;--btn-b:#535f99;--ov-surface:rgba(104,112,183,.045);
-  --ov-chip:rgba(104,112,183,.10);--ov-chip-line:rgba(104,112,183,.22);
+  --accent:#4f46c2;--accent-soft:rgba(79,70,229,.09);--accent-line:rgba(79,70,229,.28);
+  --btn-a:#6258d5;--btn-b:#4338a9;--ov-surface:rgba(79,70,229,.045);
+  --ov-chip:rgba(79,70,229,.09);--ov-chip-line:rgba(79,70,229,.20);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #v-overview{
-  --accent:#b2baf0;--accent-soft:rgba(148,157,219,.13);--accent-line:rgba(148,157,219,.38);
-  --btn-a:#6672af;--btn-b:#535e96;--ov-surface:rgba(148,157,219,.055);
-  --ov-chip:rgba(148,157,219,.11);--ov-chip-line:rgba(148,157,219,.25);
+  --accent:#b6b8fa;--accent-soft:rgba(129,140,248,.12);--accent-line:rgba(129,140,248,.33);
+  --btn-a:#6860ca;--btn-b:#4f46a5;--ov-surface:rgba(129,140,248,.065);
+  --ov-chip:rgba(129,140,248,.11);--ov-chip-line:rgba(129,140,248,.23);
 }}
 :root[data-theme="dark"] #v-overview{
-  --accent:#b2baf0;--accent-soft:rgba(148,157,219,.13);--accent-line:rgba(148,157,219,.38);
-  --btn-a:#6672af;--btn-b:#535e96;--ov-surface:rgba(148,157,219,.055);
-  --ov-chip:rgba(148,157,219,.11);--ov-chip-line:rgba(148,157,219,.25);
+  --accent:#b6b8fa;--accent-soft:rgba(129,140,248,.12);--accent-line:rgba(129,140,248,.33);
+  --btn-a:#6860ca;--btn-b:#4f46a5;--ov-surface:rgba(129,140,248,.065);
+  --ov-chip:rgba(129,140,248,.11);--ov-chip-line:rgba(129,140,248,.23);
 }
 #v-overview .ovx{background:linear-gradient(150deg,var(--ov-surface),transparent 75%),var(--sheet)}
-#v-overview .ovx.ovsec.bchart{background:var(--sheet)}
+#v-overview .ovx.ovsec.bchart{background:linear-gradient(150deg,color-mix(in srgb,var(--ov-surface) 50%,transparent),transparent 75%),var(--sheet)}
 #v-overview .ovx-badge{background:var(--ov-chip);box-shadow:inset 0 0 0 1px var(--ov-chip-line)}
 #v-overview .ovx-chip.up,#v-overview .ovx-chip.good,#v-overview .ovx-cap.u0{background:var(--ov-chip);box-shadow:inset 0 0 0 1px var(--ov-chip-line)}
 #v-overview .ovx-bill.cur.t-good{background:var(--ov-chip);box-shadow:inset 0 0 0 1px var(--ov-chip-line)}
