@@ -1917,7 +1917,6 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .ovw-f+.ovw-f{border-left:1px solid var(--wx-line)}
 .ovw-fl{font-size:calc(11.5px*var(--fs,1));font-weight:650;color:var(--wx-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ovw-f b{font-family:var(--f-display);font-weight:700;font-size:calc(14.5px*var(--fs,1));letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.ovw-f small{font-size:calc(11px*var(--fs,1));color:var(--wx-ink-2);line-height:1.25}
 @media (max-width:359px){.ovw-figs{grid-template-columns:1fr}.ovw-f+.ovw-f{border-left:0;border-top:1px solid var(--wx-line)}}
 .ovw-s{display:block;margin-top:2px;font-size:calc(13.5px*var(--fs,1));color:var(--wx-ink-2);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ovw-go{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--wx-ink);background:var(--wx-panel-2);box-shadow:inset 0 0 0 1px var(--wx-line);transition:transform .25s var(--spring)}
@@ -3638,7 +3637,7 @@ function budgetChartHtml(X, T, key) {
 }
 
 /* The way into Wealth from Overview (Wealth left the bottom bar for the Vault, Nov 2026). It sits right under the
-   key figures and wears Wealth's own emerald: net worth, its last change, liquid money and a faint line of its
+   key figures and wears matte slate: net worth, its last change, liquid money and a faint line of its
    history, so it reads as a doorway, not a button. The whole card is one link. */
 function wealthLinkHtml(X) {
   let W = null; try { W = wealthCalc(X); } catch (e) {}
@@ -3652,9 +3651,8 @@ function wealthLinkHtml(X) {
   }
   const dTxt = delta != null && Math.abs(delta) >= 1 ? `<em class="ovw-d ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${rs(Math.abs(delta))}</em>` : '';
   // The same figures as the Wealth hero, all together, at a calm size.
-  const cover = has && W.cover != null ? (W.cover >= 1 ? `${Math.floor(W.cover)} month${Math.floor(W.cover) === 1 ? '' : 's'} of spending` : 'Under a month of spending') : '';
-  const fig = (l, v, sub) => `<span class="ovw-f"><span class="ovw-fl">${l}</span><b class="num">${v}</b>${sub ? `<small>${sub}</small>` : ''}</span>`;
-  const figs = has ? `<span class="ovw-figs">${fig('Liquid money', rs(W.liquid), cover)}${fig('Liabilities', rs(-W.debts), '')}${fig('Gross assets', rs(W.liqAssets + W.nonLiq), '')}</span>` : '';
+  const fig = (l, v) => `<span class="ovw-f"><span class="ovw-fl">${l}</span><b class="num">${v}</b></span>`;
+  const figs = has ? `<span class="ovw-figs">${fig('Liquid money', rs(W.liquid))}${fig('Liabilities', rs(-W.debts))}${fig('Gross assets', rs(W.liqAssets + W.nonLiq))}</span>` : '';
   return `<div class="ovw">
     <a class="ovw-hit" href="#wealth" aria-label="Open Wealth"></a>
     ${spark}<span class="ovw-ic" aria-hidden="true"><svg class="ic"><use href="#i-wealth"/></svg></span>
