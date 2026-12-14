@@ -10,7 +10,7 @@ const {loadCode} = require('./lib/fakegas');
 
 const SRC = X.read('index.html');
 const plain = v => JSON.parse(JSON.stringify(v));
-const ENGINE = ['pad', 'ymd', 'parseYmd', 'dayDiff', 'r2', 'lastDay', 'clampDay', 'dayOf', 'addDays', 'startDay', 'cycleKeyOf', 'cycleRange', 'elapsed', 'TIME_KEY', 'owedVal',
+const ENGINE = ['pad', 'ymd', 'parseYmd', 'dayDiff', 'r2', 'lastDay', 'clampDay', 'dayOf', 'addDays', 'startDay', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'cycleRange', 'elapsed', 'TIME_KEY', 'owedVal',
   'isLiveAcct', 'afterRecord', 'isSched', 'countsLive', 'acctResolver', 'namesDecide', 'isCardPay', 'isInvest', 'isRedeem', 'rdCost', 'rdTake', 'rdProfit', 'isAtm',
   'moneyMoves', 'isDisc', 'cycleTotals', 'ctx', 'isLumpy', 'budgetVer', 'budgetFor', 'budgetOf', 'cycleOutlook', 'DISC_YEAR', 'discBudget', 'discHistNext', 'discYear',
   'budgetLeft', 'avgSpend', 'wealthCalc', 'yearFrac', 'discSt'];
@@ -120,7 +120,7 @@ test('one place to set it: the Discretionary tab\'s yearly card; a past year is 
   const st = {config: {categories: CATS(), discHist: []}, discYear: null, discEdit: null};
   const sb = {state: st, todayStr: () => '2026-12-11', isEntry: () => false, rs: v => '₹' + Math.round(v), esc: s => String(s), sdot: () => '', whyAttr: () => '',
     INR: new Intl.NumberFormat('en-IN'), Math, Date, Object, String, Number, Array, JSON, isFinite, parseInt, Set};
-  const f = X.load(SRC, ['pad', 'parseYmd', 'dayDiff', 'r2', 'isDisc', 'discIds', 'DISC_YEAR', 'discBudget', 'discYear', 'yearFrac', 'discSt', 'discYearHtml'], sb);
+  const f = X.load(SRC, ['pad', 'parseYmd', 'dayDiff', 'r2', 'isDisc', 'discIds', 'MONTH_KEY', 'forKey', 'yearOf', 'monthOf', 'DISC_YEAR', 'discBudget', 'discYear', 'yearFrac', 'discSt', 'discYearHtml'], sb);
   const Xc = {cm: Object.fromEntries(CATS().map(c => [c.id, c])), txns: [e('old', '2025-07-01', 9000), e('a', '2026-05-01', 30000)]};
   let h = f.discYearHtml(Xc);
   assert.match(h, /2026 yearly budget/);

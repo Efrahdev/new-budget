@@ -31,7 +31,7 @@
 
 var TABS = {
   Entries: ['ID', 'Date', 'Cycle', 'Type', 'Category', 'Amount', 'Account', 'Card', 'Note', 'For whom', 'Tag', 'Refund',
-            'Category ID', 'Account ID', 'Card ID', 'Created at', 'Saved at'],
+            'Category ID', 'Account ID', 'Card ID', 'Created at', 'Saved at', 'Budget month'],
   Balances: ['Date', 'Account ID', 'Account', 'Balance'],
   CardFix: ['Card ID', 'Card', 'Statement date', 'Your figure'],
   Config: ['Key', 'Value', 'Note'],
@@ -50,13 +50,13 @@ var TABS = {
 };
 var ENTRY_OPS = {txn: 1, deltxn: 1, nput: 1, ndel: 1, ndelall: 1, nmeta: 1};
 var E = {id: 0, date: 1, cycle: 2, type: 3, catName: 4, amount: 5, acctName: 6, cardName: 7, note: 8, member: 9, tag: 10,
-         refund: 11, cat: 12, acct: 13, card: 14, at: 15, saved: 16};
+         refund: 11, cat: 12, acct: 13, card: 14, at: 15, saved: 16, bmonth: 17};
 var CHUNK = 40000; // characters per Config cell
 /* P3.1: this file's version. Every reply carries it as gs (out()), so the app knows when the pasted script is older than
    it needs and says "paste the new Code.gs". Raise it whenever the app needs something new from the script:
    1 (Phase 3) the version check itself · 2 reminder problems come back in remErrors · 3 remitem / remitemdel · 4 balset ·
-   5 cfgpatch, CFG_REV and a stale whole config refused. */
-var GS_VERSION = 5;
+   5 cfgpatch, CFG_REV and a stale whole config refused · 6 an entry's budget month (Entries column "Budget month"). */
+var GS_VERSION = 6;
 // The app address for emailed links is a Script Property now: appUrl(), in the Step 0 section at the end.
 var LINK_MINUTES = 30;
 
@@ -560,6 +560,27 @@ function ensureTabs(ss) {
       sh.getRange('A:Z').setNumberFormat('@');
     }
   });
+  headsUpToDate(ss);
+}
+/* A column added to TABS later (Entries: "Budget month", version 6) gets its heading on a sheet made before it, once:
+   a script property remembers that the headings match, so this costs nothing on later requests. Only empty heading
+   cells past the old ones are written; a heading the owner typed is never changed. */
+var HEADS_V = 'E18';
+function headsUpToDate(ss) {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('HEADS') === HEADS_V) return;
+  ['Entries'].forEach(function (name) {
+    var sh = ss.getSheetByName(name), want = TABS[name];
+    if (!sh) return;
+    var have = sh.getRange(1, 1, 1, want.length).getValues()[0];
+    for (var i = 0; i < want.length; i++) {
+      if (String(have[i]) !== '') continue;
+      sh.getRange(1, i + 1).setNumberFormat('@').setValue(want[i]);
+      sh.getRange(1, i + 1).setFontWeight('bold');
+      sh.getRange(1, i + 1, sh.getMaxRows(), 1).setNumberFormat('@'); // a month like 2027-01 stays text, never a date
+    }
+  });
+  props.setProperty('HEADS', HEADS_V);
 }
 function tz() { return SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Kolkata'; }
 function rows(sh) {
@@ -674,21 +695,37 @@ function maps(cfg) {
   (cfg.cards || []).forEach(function (c) { m.card[c.id] = c; });
   return m;
 }
-function cycleOf(date, cfg) {
+var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function cycleKey(date, cfg) { // the budget month a date falls in, as yyyy-MM (the app's cycleKeyOf)
   var S = Math.min(28, Math.max(1, +(cfg && cfg.cycleStartDay) || 25));
   var p = date.split('-').map(Number), y = p[0], mo = p[1];
   if (S > 1 && p[2] >= S) { mo++; if (mo > 12) { mo = 1; y++; } }
-  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return MON[mo - 1] + '-' + String(y).slice(2);
+  return y + '-' + ('0' + mo).slice(-2);
 }
+function keyLabel(key) { var p = key.split('-').map(Number); return MONS[p[1] - 1] + '-' + String(p[0]).slice(2); }
+function cycleOf(date, cfg) { return keyLabel(cycleKey(date, cfg)); }
+/* Version 6: an entry's budget month. The Date is when the money moved (it drives bank, cash and card figures); the
+   Budget month is which month's budget the entry counts in. Blank means the month the date falls in, so every older row
+   reads exactly as before. A cell may hold 2027-01, Jan-27, Jan 2027 or a date (Sheets can turn 2027-01 into one). */
+function monthKey(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v.getTime()) ? '' : Utilities.formatDate(v, tz(), 'yyyy-MM');
+  v = String(v == null ? '' : v).trim();
+  var m = v.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return m[1] + '-' + ('0' + m[2]).slice(-2);
+  m = v.match(/^([A-Za-z]{3})[a-z]*[\s\-\/']+(\d{2}|\d{4})$/);
+  if (m) { var i = MONS.map(function (x) { return x.toLowerCase(); }).indexOf(m[1].toLowerCase()); if (i >= 0) return (m[2].length === 2 ? '20' + m[2] : m[2]) + '-' + ('0' + (i + 1)).slice(-2); }
+  return '';
+}
+// The budget month to keep for an entry: blank when it is the month its date falls in.
+function forOf(t, cfg) { var k = monthKey(t && t['for']), d = dstr(t && t.date); return k && d && k !== cycleKey(d, cfg) ? k : ''; }
 // Keep the human-readable columns in step when names change in Setup.
 function refreshNames(ss, cfg) {
   var M = maps(cfg);
   var sh = ss.getSheetByName('Entries'), r = rows(sh);
   if (r.length) {
     var block = r.map(function (row) {
-      var c = M.cat[row[E.cat]], d = dstr(row[E.date]);
-      return [d ? cycleOf(d, cfg) : row[E.cycle], c ? c.type : row[E.type], c ? c.name : row[E.catName], row[E.amount],
+      var c = M.cat[row[E.cat]], d = dstr(row[E.date]), f = monthKey(row[E.bmonth]);
+      return [f ? keyLabel(f) : d ? cycleOf(d, cfg) : row[E.cycle], c ? c.type : row[E.type], c ? c.name : row[E.catName], row[E.amount],
               M.acct[row[E.acct]] ? M.acct[row[E.acct]].name : (row[E.acct] ? row[E.acctName] : ''),
               M.card[row[E.card]] ? M.card[row[E.card]].name : (row[E.card] ? row[E.cardName] : '')];
     });
@@ -704,10 +741,10 @@ function refreshNames(ss, cfg) {
 
 /* ---------- entries ---------- */
 function txnRow(t, cfg) {
-  var M = maps(cfg), c = M.cat[t.cat] || {}, a = M.acct[t.acct], k = M.card[t.card];
-  return [txt(t.id), txt(t.date), cycleOf(t.date, cfg), txt(c.type || 'Expense'), txt(c.name || ''), +t.amount || 0,
+  var M = maps(cfg), c = M.cat[t.cat] || {}, a = M.acct[t.acct], k = M.card[t.card], f = forOf(t, cfg);
+  return [txt(t.id), txt(t.date), f ? keyLabel(f) : cycleOf(t.date, cfg), txt(c.type || 'Expense'), txt(c.name || ''), +t.amount || 0,
           a ? a.name : '', k ? k.name : '', txt(t.note), txt(t.member), txt(t.tag), t.refund ? 'Yes' : '',
-          txt(t.cat), txt(t.acct), txt(t.card), stamp(t.at), stamp()];
+          txt(t.cat), txt(t.acct), txt(t.card), stamp(t.at), stamp(), f];
 }
 function putTxn(ss, t, cfg) {
   if (!t || !t.id || !dstr(t.date) || !isFinite(+t.amount)) return;
@@ -717,6 +754,11 @@ function putTxn(ss, t, cfg) {
     if (String(ids[i][0]) === String(t.id)) {
       var old = sh.getRange(i + 2, E.at + 1).getValue();
       if (old) row[E.at] = old; // keep the original "Created at"
+      // An app older than version 6 sends no budget month at all: it keeps the one the row has (a newer app always
+      // sends the field, '' when the entry counts in its date's month).
+      if (!('for' in t)) { var was = monthKey(sh.getRange(i + 2, E.bmonth + 1).getValue()), f = was && was !== cycleKey(dstr(t.date), cfg) ? was : '';
+        row[E.bmonth] = f; row[E.cycle] = f ? keyLabel(f) : cycleOf(dstr(t.date), cfg); }
+      sh.getRange(i + 2, E.bmonth + 1).setNumberFormat('@');
       sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
       return;
     }
@@ -734,9 +776,11 @@ function readTxns(ss, cfg) {
     if (!cat && row[E.catName]) { var byName = M.catByName[String(row[E.catName]).trim().toLowerCase()]; if (byName) { cat = byName.id; fixes.push([i + 2, E.cat + 1, cat]); } }
     if (!id) { id = 's' + Date.now().toString(36) + i; fixes.push([i + 2, E.id + 1, id]); }
     var at = Date.parse(txt(row[E.at])) || 0;
-    list.push({id: id, date: date, amount: Math.abs(amount), cat: cat, acct: txt(row[E.acct]), note: txt(row[E.note]),
+    var x = {id: id, date: date, amount: Math.abs(amount), cat: cat, acct: txt(row[E.acct]), note: txt(row[E.note]),
                member: txt(row[E.member]), tag: txt(row[E.tag]), at: at, refund: /^(yes|y|true|1)$/i.test(txt(row[E.refund])) || amount < 0,
-               card: txt(row[E.card])});
+               card: txt(row[E.card])};
+    var f = forOf({date: date, 'for': row[E.bmonth]}, cfg); if (f) x['for'] = f; // version 6: only when it differs from the date's month
+    list.push(x);
   });
   fixes.forEach(function (f) { sh.getRange(f[0], f[1]).setNumberFormat('@').setValue(f[2]); });
   return list;

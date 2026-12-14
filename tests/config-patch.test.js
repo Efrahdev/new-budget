@@ -37,7 +37,7 @@ const edit = (fn, from = CONFIG) => { const to = plain(from); fn(to); return {t:
 test('every reply carries the settings version, and every settings change gives a new one', () => {
   const gas = sheet();
   const r1 = gas.post({session: 'a', ops: []});
-  assert.equal(r1.gs, 5); assert.ok(r1.cfgRev);
+  assert.equal(r1.gs, 6); assert.ok(r1.cfgRev);
   const r2 = gas.post({session: 'a', ops: [Object.assign(edit(c => { c.cycleStartDay = 1; }), {base: r1.cfgRev})]});
   assert.ok(r2.cfgRev && r2.cfgRev !== r1.cfgRev); assert.equal(r2.data.config.cycleStartDay, 1);
   assert.equal(r2.cfgMerged, undefined); assert.equal(r2.cfgRefused, undefined);

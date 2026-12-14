@@ -1116,6 +1116,17 @@ html.kb .calcb{height:38px}
 #entryForm .sheet-actions.entryfoot .btn.primary{background:linear-gradient(175deg,var(--btn-a),var(--btn-b));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 @media (max-width:360px){#entryForm .sheet-actions.entryfoot .btn{font-size:calc(14px*var(--fs,1));padding:0 4px}#entryForm .chipb{font-size:calc(13px*var(--fs,1))}}
 #ePayHint{color:var(--ink-2);line-height:1.45}
+/* Budget month (Dec 2026): which month's budget an entry counts in, under its date. Quiet unless set. */
+#entryForm .efor{margin-top:8px;display:grid;gap:6px}
+#entryForm .efor-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:calc(13.5px*var(--fs,1));color:var(--ink-2)}
+#entryForm .efor-h b{color:var(--ink);font-weight:600}
+#entryForm .efor.set .efor-h b{color:var(--accent)}
+#entryForm .efor-h .linkbtn{margin-left:auto;font-size:inherit}
+#entryForm .efor-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;align-self:stretch}
+#entryForm .efor-seg .segb{padding:0 4px;flex-direction:column;gap:0;line-height:1.15;min-height:42px}
+#entryForm .efor-seg .segb small{font-size:calc(10.5px*var(--fs,1));font-weight:500;opacity:.8}
+#eForHint{color:var(--ink-2);line-height:1.45}
+#eForHint .linkbtn{font-size:inherit}
 #ePayHint.nomove{color:var(--bad-ink);font-weight:600}
 .emore summary{cursor:pointer;font-size:calc(14.5px*var(--fs,1));font-weight:600;color:var(--accent);list-style:none;display:inline-flex;align-items:center;gap:8px;padding:4px 0}
 .emore summary::-webkit-details-marker{display:none}
@@ -2556,6 +2567,11 @@ body[data-view="overview"]{--aura-1:rgba(79,70,229,.055);--aura-2:rgba(49,46,129
         <button type="button" class="segb" data-act="e-date" data-d="0" aria-pressed="true">Today</button><button type="button" class="segb" data-act="e-date" data-d="-1" aria-pressed="false">Yesterday</button><button type="button" class="segb" data-act="e-cal" id="eCalBtn" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Other day</button>
       </div>
       <input id="eDate" type="hidden"><input id="eDatePick" type="date" class="pick" tabindex="-1" aria-hidden="true">
+      <div class="efor" id="eForF" hidden>
+        <div class="efor-h"><span id="eForLbl">Counts in budget</span><b id="eForNow"></b><button type="button" class="linkbtn" data-act="e-for-open" id="eForChg">Change</button></div>
+        <div class="seg efor-seg" id="eForSeg" role="group" aria-labelledby="eForLbl" hidden></div>
+        <small id="eForHint" hidden></small>
+      </div>
     </div>
     <div class="field erem" id="eRemF"><label class="ck-line"><input id="eRemOn" type="checkbox"> <span><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> Remind me</span></label>
       <div id="eRemBox" hidden>
@@ -2843,6 +2859,19 @@ function cycleRange(key, S = startDay()) {
 }
 const cycleLabel = key => { const [y, m] = key.split('-').map(Number); return MON[m - 1] + '-' + String(y).slice(2); };
 const shiftKey = (key, n) => { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+/* Two dates in one entry (Dec 2026, owner: the maid's advance). t.date is when the money moved: it alone drives bank,
+   cash and card figures, scheduled entries, statements and every balance. t.for is the budget month the entry counts
+   in, as a month key (2027-01), kept only when it differs from the month the date falls in; blank means that month, so
+   every older entry reads as before. budgetKey() is the one place that says which month an entry belongs to: every
+   month total, list, chart and breakdown goes through it. Only Income and Expense entries carry one. */
+const MONTH_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
+const forKey = (f, date) => MONTH_KEY.test(String(f || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) && f !== cycleKeyOf(date) ? f : '';
+const budgetKey = t => forKey(t.for, t.date) || cycleKeyOf(t.date);
+// "advance for Jan-27" (paid before its month) or "arrears for Nov-26" (paid after it); '' for an ordinary entry.
+const forText = t => { const f = forKey(t.for, t.date); return f ? (f > cycleKeyOf(t.date) ? 'advance for ' : 'arrears for ') + cycleLabel(f) : ''; };
+// Discretionary has a yearly budget by calendar year: an entry with a budget month counts in that month's year.
+const yearOf = t => forKey(t.for, t.date) ? t.for.slice(0, 4) : String(t.date).slice(0, 4);
+const monthOf = t => forKey(t.for, t.date) || String(t.date).slice(0, 7);
 function elapsed(key) {
   const {start, end, days} = cycleRange(key); const t = parseYmd(todayStr());
   if (t < start) return {f: 0, day: 0, days};
@@ -2925,7 +2954,9 @@ function apiUrl() { return NB.live ? API_URL : NB.okApi(Sync.api) ? Sync.api : '
 /* P3.1: the sheet's script says its version in every reply (gs; an older Code.gs sends none, which counts as 0). The app
    needs GS_NEED: below it, a banner asks for the new Code.gs, and each newer kind of change is sent the old way, which
    every script understands (gsHas). Sync.gs is -1 until the first reply. */
-const GS_NEED = 5;
+const GS_NEED = 6; // 6: an entry's budget month (Entries column "Budget month")
+// The budget month can be chosen only once the sheet's script keeps it; an older one would drop it on the next save.
+const forOk = () => gsHas(6);
 // The one-time set-up the sheet's script needs before it answers (Step 0): keepThisSheet on the live sheet, setupTestCopy on a copy.
 const SETUP_FN = NB.live ? 'keepThisSheet' : 'setupTestCopy';
 const gsHas = v => Sync.gs >= v;
@@ -3079,7 +3110,7 @@ const invSplit = s => { const p = String(s || '').split('|'), cost = p.length > 
   return {inv: p[0], cost: isFinite(cost) ? cost : null, take: isFinite(take) ? take : null}; };
 const invPack = t => INV_PFX + t.inv + (t.cost != null && isFinite(+t.cost) ? '|' + r2(+t.cost) + '|' + r2(t.take != null && isFinite(+t.take) ? +t.take : +t.cost) : '');
 const txnBody = t => { const raw = t.inv || (String(t.card || '').startsWith(INV_PFX) ? String(t.card).slice(INV_PFX.length) : ''), sp = invSplit(raw), inv = sp.inv;
-  const b = ({id: t.id, date: t.date, amount: t.amount, cat: t.cat, acct: t.acct || '', note: t.note || '', member: t.member || '', tag: t.tag || '', at: t.at || Date.now(), refund: !!t.refund, card: t.card || ''}); b.card = inv ? '' : b.card; if (inv) b.inv = inv;
+  const b = ({id: t.id, date: t.date, amount: t.amount, cat: t.cat, acct: t.acct || '', note: t.note || '', member: t.member || '', tag: t.tag || '', at: t.at || Date.now(), refund: !!t.refund, card: t.card || '', for: forKey(t.for, t.date)}); b.card = inv ? '' : b.card; if (inv) b.inv = inv;
   const cost = sp.cost != null ? sp.cost : t.cost != null && t.cost !== '' && isFinite(+t.cost) ? +t.cost : null, take = sp.cost != null ? sp.take : t.take != null && t.take !== '' && isFinite(+t.take) ? +t.take : null;
   if (inv && cost != null) { b.cost = cost; b.take = take != null ? take : cost; }
   return b; };
@@ -3378,7 +3409,7 @@ function ctx() {
   const res = acctResolver(c), cashMain = res.cashMain;
   txns.forEach(t => { t._acct = res(t.acct); });
   const byCycle = {};
-  txns.forEach(t => { const k = cycleKeyOf(t.date); (byCycle[k] = byCycle[k] || []).push(t); });
+  txns.forEach(t => { const k = t._k = budgetKey(t); (byCycle[k] = byCycle[k] || []).push(t); }); // the budget month, not the money date
   const snaps = Object.values(state.balances || {}).filter(b => b && b.date).sort((a, b) => a.date < b.date ? -1 : 1);
   const latest = {}; // acctId -> {v, date, at}
   const nwSeries = []; const run = {};
@@ -3849,7 +3880,7 @@ function renderEntries(X) {
       const ty = X.typeOf(t), c = X.cm[t.cat];
       const rd = isRedeem(t.cat, X.cm), meta = [t.note, cardInfo(t, X), t.acct === 'cash' ? 'Cash' : invRoute(t, X) || X.am[t.acct] && X.am[t.acct].name, rd ? rdGainText(t) : '', t.member].filter(Boolean).map(esc).join(' · ');
       return `<button class="erow" type="button" data-act="edit" data-id="${esc(t.id)}" data-doc="${esc(t._doc)}">${catIco(c)}
-        <span class="l"><span class="t1">${esc(c ? c.name : 'Unlisted')}${(tg => tg.length ? ` <span class="etags">${tg.map(esc).join(' · ')}</span>` : '')([isSched(t) && 'Scheduled', ty === 'Transfer' && 'Transfer', t.refund && !rd && 'Refund', t.tag].filter(Boolean))}</span>
+        <span class="l"><span class="t1">${esc(c ? c.name : 'Unlisted')}${(tg => tg.length ? ` <span class="etags">${tg.map(esc).join(' · ')}</span>` : '')([isSched(t) && 'Scheduled', (f => f && f[0].toUpperCase() + f.slice(1))(forText(t)), ty === 'Transfer' && 'Transfer', t.refund && !rd && 'Refund', t.tag].filter(Boolean))}</span>
         <span class="t2">${meta || '&nbsp;'}</span></span>
         <span class="amt num ${ty === 'Income' || t.refund ? 'inc' : ty === 'Transfer' ? 'trf' : ''}">${ty === 'Income' || rd ? '+' : t.refund ? '−' : ''}${rs(t.amount)}</span></button>`; }).join('')}</div>`; }).join('');
   paint($('#entriesBody'), `<div class="card ledger">${html || `<div class="empty">No entries match. ${(fc.value || ft || q || fp.value) ? 'Clear the filters to see everything in ' + cycleLabel(state.cur) + '.' : 'Tap + to add one.'}</div>`}
@@ -5786,7 +5817,7 @@ function entLine(t, X, v) {
   // A bank-to-investment entry reads "HDFC Arhaan → PPF" (P2.12: the arrow was lost to operator order).
   const c = X.cm[t.cat], rd = isRedeem(t.cat, X.cm), how = t.card ? cardName(t.card) : t.acct === 'cash' ? 'Cash'
     : invRoute(t, X) || (X.am[t.acct] || {}).name || '';
-  return {label: t.note || (c ? c.name : 'Unlisted'), sub: [fmtDM(t.date), isSched(t) ? 'scheduled' : '', t.note && c ? c.name : '', how, rd ? rdGainText(t) : t.refund ? 'refund' : ''].filter(Boolean).join(' · '), v, t};
+  return {label: t.note || (c ? c.name : 'Unlisted'), sub: [fmtDM(t.date), isSched(t) ? 'scheduled' : '', forText(t), t.note && c ? c.name : '', how, rd ? rdGainText(t) : t.refund ? 'refund' : ''].filter(Boolean).join(' · '), v, t};
 }
 const byDateDesc = (a, b) => a.date === b.date ? (b.at || 0) - (a.at || 0) : (a.date < b.date ? 1 : -1);
 function spendLines(list, X) { return list.slice().sort(byDateDesc).map(t => entLine(t, X, t.refund ? -t.amount : t.amount)); }
@@ -5921,7 +5952,7 @@ function whyBuild(k) {
     const spent = sum(xs, t => t.refund ? -t.amount : t.amount), secs = [{title: 'Entries', lines: xs.length ? spendLines(xs, X) : [{label: 'No entries in ' + cl, text: ''}], total: {label: 'Spent', v: spent}}];
     const cb = c ? budgetOf(c, spent, key) : 0;
     if (c && !c.unplanned && cb > 0) secs.push({title: 'Against the budget', lines: [{label: 'Budget', sub: key < cycleKeyOf(todayStr()) && cb !== (+c.budget || 0) ? 'as it was in ' + cl + '; now ' + rs(+c.budget || 0) : '', v: cb}, {label: 'Spent', v: -spent}], total: {label: spent > cb ? 'Over budget' : 'Left', v: cb - spent}});
-    if (c && c.unplanned) { const yrs = [...new Set(xs.map(t => String(t.date).slice(0, 4)))].sort(), yr = yrs[yrs.length - 1] || todayStr().slice(0, 4), D = discYear(X, yr);
+    if (c && c.unplanned) { const yrs = [...new Set(xs.map(yearOf))].sort(), yr = yrs[yrs.length - 1] || todayStr().slice(0, 4), D = discYear(X, yr);
       secs.push({title: 'Yearly budget', note: 'Discretionary counts against its yearly budget, not in this month’s Spent or Saved.', lines: [{label: yr + ': spent so far', sub: D.budget == null ? 'no yearly budget set' : 'of ' + rs(D.budget) + ' for the year', v: D.spent, k: 'disc-year:' + yr}]}); }
     return {title: c ? c.name : 'Unlisted', head: cl, value: rs(spent), sections: secs};
   }
@@ -6122,7 +6153,7 @@ function chartCycles(rows, sel, W) {
 function chartMonth(X, key, W) {
   const {start, days} = cycleRange(key), e = elapsed(key), T = cycleTotals(X.byCycle[key], X), O = cycleOutlook(T, key);
   const daily = (k, n) => { const out = new Array(n).fill(0), st = cycleRange(k).start;
-    (X.byCycle[k] || []).forEach(t => { if (X.typeOf(t) !== 'Expense' || isDisc(t.cat, X.cm)) return; const d = dayDiff(st, parseYmd(t.date)); if (d >= 0 && d < n) out[d] += t.refund ? -t.amount : t.amount; });
+    (X.byCycle[k] || []).forEach(t => { if (X.typeOf(t) !== 'Expense' || isDisc(t.cat, X.cm)) return; let d = dayDiff(st, parseYmd(t.date)); if (forKey(t.for, t.date)) d = Math.min(n - 1, Math.max(0, d)); /* paid in another month: on its month's first (or last) day */ if (d >= 0 && d < n) out[d] += t.refund ? -t.amount : t.amount; });
     let c = 0; return out.map(v => (c += v)); };
   const cur = daily(key, days), pk = shiftKey(key, -1), prev = X.byCycle[pk] ? daily(pk, cycleRange(pk).days) : null;
   const upto = e.f >= 1 ? days : e.day; // days that have happened
@@ -6251,10 +6282,10 @@ function discYear(X, year) {
   const y = String(year), today = todayStr(), byCat = {}, byMonth = {};
   let spent = 0, sched = 0, n = 0;
   X.txns.forEach(t => {
-    if (!isDisc(t.cat, X.cm) || String(t.date).slice(0, 4) !== y) return;
+    if (!isDisc(t.cat, X.cm) || yearOf(t) !== y) return;
     const v = t.refund ? -t.amount : t.amount;
     if (t.date > today) { sched += v; return; }
-    spent += v; n++; byCat[t.cat] = (byCat[t.cat] || 0) + v; const m = String(t.date).slice(0, 7); byMonth[m] = (byMonth[m] || 0) + v;
+    spent += v; n++; byCat[t.cat] = (byCat[t.cat] || 0) + v; const m = monthOf(t); byMonth[m] = (byMonth[m] || 0) + v;
   });
   const budget = discBudget(y);
   return {year: y, budget, spent: r2(spent), sched: r2(sched), n, byCat, byMonth, left: budget == null ? null : r2(budget - spent), reserve: budget == null ? 0 : Math.max(0, r2(budget - spent))};
@@ -6273,7 +6304,7 @@ function discSt(D, today) {
 // The Discretionary tab's top card: one year's budget, spent so far and left. The one place to set the yearly amount.
 function discYearHtml(X) {
   const now = todayStr().slice(0, 4), ids = discIds();
-  const yrs = [...new Set(X.txns.filter(t => ids.includes(t.cat)).map(t => String(t.date).slice(0, 4)).concat([now, String(+now + 1)]))].filter(y => DISC_YEAR.test(y)).sort();
+  const yrs = [...new Set(X.txns.filter(t => ids.includes(t.cat)).map(yearOf).concat([now, String(+now + 1)]))].filter(y => DISC_YEAR.test(y)).sort();
   const year = yrs.includes(state.discYear) ? state.discYear : now, D = discYear(X, year), st = discSt(D), f = yearFrac(year), past = year < now, canEdit = !isEntry() && !past;
   const w = D.budget > 0 ? Math.min(D.spent / D.budget, 1) * 100 : 0, editing = canEdit && state.discEdit === year;
   const head = `<div class="sec-h"><h2>${esc(year)} yearly budget</h2><span class="hint">Discretionary · January to December</span></div>`;
@@ -6335,8 +6366,8 @@ function renderDisc(X) {
   const el = $('#v-disc'); if (!el) return;
   const ids = discIds(), range = ['month', 'year'].includes(readPref().discRange) ? readPref().discRange : 'all', yr = state.discYear && DISC_YEAR.test(state.discYear) ? state.discYear : todayStr().slice(0, 4);
   let list = X.txns.filter(t => ids.includes(t.cat));
-  if (range === 'month') list = list.filter(t => cycleKeyOf(t.date) === state.cur);
-  else if (range === 'year') list = list.filter(t => String(t.date).slice(0, 4) === yr);
+  if (range === 'month') list = list.filter(t => budgetKey(t) === state.cur);
+  else if (range === 'year') list = list.filter(t => yearOf(t) === yr);
   const net = xs => xs.reduce((s, t) => s + (t.refund ? -t.amount : t.amount), 0), tagOf = t => (t.tag || '').trim();
   const tagTot = {}; list.forEach(t => { const k = tagOf(t) || '\u0000'; tagTot[k] = (tagTot[k] || 0) + (t.refund ? -t.amount : t.amount); });
   const ftag = state.discTag != null && (state.discTag === '' ? tagTot['\u0000'] != null : tagTot[state.discTag] != null) ? state.discTag : null;
@@ -6344,7 +6375,7 @@ function renderDisc(X) {
   if (ftag != null) list = list.filter(t => tagOf(t) === ftag);
   list.sort((a, b) => a.date === b.date ? (b.at || 0) - (a.at || 0) : (a.date < b.date ? 1 : -1));
   const paid = list.filter(t => !t.refund).reduce((s, t) => s + t.amount, 0), recd = list.filter(t => t.refund).reduce((s, t) => s + t.amount, 0);
-  const groups = {}; list.forEach(t => { const k = cycleKeyOf(t.date); (groups[k] = groups[k] || []).push(t); });
+  const groups = {}; list.forEach(t => { const k = budgetKey(t); (groups[k] = groups[k] || []).push(t); });
   const how = t => t.card ? cardName(t.card) : t.acct === 'cash' ? 'Cash' : (X.am[t.acct] || {}).name || '';
   const row = t => { const d = parseYmd(t.date);
     return `<button type="button" class="drow" data-act="edit" data-id="${esc(t.id)}" data-doc="${esc(t._doc)}">
@@ -6791,7 +6822,7 @@ function cuFill(fresh) {
     fixes.map(s => row('Your figure for this bill', 'Stmt Date ' + fmtDate(s.sd) + ' · worked out ' + rs(s.calc), rs(s.billed), false,
       `<button class="icon-btn" type="button" data-act="cu-unfix" data-sd="${s.sd}" aria-label="Clear your figure">×</button>`)),
     hist.map(t => row(esc(t.note && t.note !== ADJ_TAG ? t.note : 'Adjustment'),
-      (isCardAdj(t.cat, X.cm) ? fmtDate(t.date) + ' · ' + where(t) + (isSched(t) ? ' · counts from ' + fmtDM(t.date) : '') : 'counts in ' + cycleLabel(cycleKeyOf(t.date)) + ' · ' + fmtDM(t.date)) + (t.at > 1000 ? ' · made ' + fmtDM(new Date(t.at).toISOString().slice(0, 10)) : ''),
+      (isCardAdj(t.cat, X.cm) ? fmtDate(t.date) + ' · ' + where(t) + (isSched(t) ? ' · counts from ' + fmtDM(t.date) : '') : 'counts in ' + cycleLabel(budgetKey(t)) + ' · ' + fmtDM(t.date)) + (t.at > 1000 ? ' · made ' + fmtDM(new Date(t.at).toISOString().slice(0, 10)) : ''),
       (t.refund ? '− ' : '+ ') + rs(t.amount), t.refund, (isCardAdj(t.cat, X.cm) && t.date > today ? `<button class="btn ghost sm" type="button" data-act="cu-now" data-id="${esc(t.id)}" data-doc="${esc(t._doc)}">Count from today</button>` : '')
         + `<button class="icon-btn" type="button" data-act="cu-del" data-id="${esc(t.id)}" data-doc="${esc(t._doc)}" aria-label="Delete adjustment">×</button>`)));
   paint($('#cuHist'), items.length ? `<div class="cu-ht">Changes on this card</div><div class="list adjlist">${items.join('')}</div>` : '');
@@ -7785,7 +7816,7 @@ function tileHtml(L) {
       <span class="s">${n.items.length} entr${n.items.length === 1 ? 'y' : 'ies'} so far${n.opening ? ' + ' + rs(n.opening) + ' carried in' : ''}${n.paid > 0.005 ? ' · ' + rs(n.paid) + ' paid ahead' : ''}</span>` : '';
   const hist = L.stmts.slice().reverse().slice(0, 8).map(s => {
     const st = stStatus(s), byCyc = {};
-    s.items.forEach(i => { const k = cycleKeyOf(i.date); byCyc[k] = (byCyc[k] || 0) + i.v; });
+    s.items.forEach(i => { const k = i.t ? budgetKey(i.t) : cycleKeyOf(i.date); byCyc[k] = (byCyc[k] || 0) + i.v; });
     const from = Object.keys(byCyc).sort().map(k => cycleLabel(k) + ' ' + rs(byCyc[k])).concat(s.opening ? ['carried in ' + rs(s.opening)] : []).join(' · ') || '—';
     return `<tr><td data-l="Stmt Date">${fmtDate(s.sd)}</td><td data-l="Spends">${fmtDM(s.start)} – ${fmtDM(s.sd)}</td><td data-l="Pay By">${fmtDate(s.due)}</td><td class="n" data-l="Calculated">${rs(s.calc)}</td>
       <td class="n" data-l="Your figure">${s.own ? `<b class="num">${rs(s.billed)}</b> ` : ''}${isEntry() ? (s.own ? '' : '—')
@@ -7984,7 +8015,7 @@ function renderCards(X) {
     </div></section>`;
   const rowsB = []; let tot = 0;
   Ls.forEach(L => {
-    const g = {}; L.charges.concat(L.sched.filter(x => !x.pay)).filter(ch => cycleKeyOf(ch.date) === state.cur).forEach(ch => { g[ch.sd] = (g[ch.sd] || 0) + ch.v; });
+    const g = {}; L.charges.concat(L.sched.filter(x => !x.pay)).filter(ch => (ch.t ? budgetKey(ch.t) : cycleKeyOf(ch.date)) === state.cur).forEach(ch => { g[ch.sd] = (g[ch.sd] || 0) + ch.v; });
     Object.keys(g).sort().forEach(sd => { tot += g[sd]; const s = L.stmts.find(x => x.sd === sd), st = s ? stStatus(s) : null;
       rowsB.push(`<tr><td>${esc(L.card.name)}</td><td data-l="Stmt Date">${fmtDate(sd)}</td><td data-l="Pay By">${fmtDate(dueOf(L.card, sd))}</td><td class="n" data-l="Spent this budget cycle">${rs(g[sd])}</td><td data-l="Bill status">${st ? `<span class="chip ${st.c}">${st.t}</span>` : '—'}</td></tr>`); });
   });
@@ -8222,7 +8253,41 @@ function setEntryDate(iso) {
   document.querySelectorAll('#eDateSeg .segb').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.d || 'cal') === which)));
   const d = parseYmd(iso);
   paint($('#eCalBtn'), '<svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>' + esc(which === 'cal' ? fmtDay(d) + (d.getFullYear() !== parseYmd(today).getFullYear() ? ' ' + d.getFullYear() : '') : 'Other day'));
-  renderPay();
+  renderPay(); renderFor();
+}
+/* ---------- budget month on the entry form ----------
+   The Date is when the money moved; "Counts in budget" is which month it belongs to (an advance paid today for next
+   month, or last month's bill paid late). It starts on the date's own month and stays a quiet line until you change
+   it. Only for spending and income: a transfer is in no budget. */
+let entryFor = '', entryForOpen = false;
+// The months offered: the one before the date's month, its own, and the two after. A month chosen earlier that falls
+// outside them stays on offer.
+function forChoices(date, cur) {
+  const dk = cycleKeyOf(date), ks = [-1, 0, 1, 2].map(n => shiftKey(dk, n)), f = forKey(cur, date);
+  if (f && !ks.includes(f)) { ks.push(f); ks.sort(); }
+  return ks.map(k => ({k, label: cycleLabel(k), on: (f || dk) === k, own: k === dk}));
+}
+// The line under the choice: when the money moves and where the budget counts it. Dated ahead with no budget month: a
+// one-tap way to say it was paid today (the maid's advance).
+function forHint(date, cur, ty, today) {
+  const dk = cycleKeyOf(date), f = forKey(cur, date), noun = ty === 'Income' ? 'income' : 'spending', when = date === today ? 'today' : 'on ' + fmtDM(date);
+  if (f) return {text: (ty === 'Income' ? 'The money comes in ' : 'The money leaves ') + when + ', and the ' + noun + ' counts in ' + cycleLabel(f) + '.'};
+  if (date > today && dk > cycleKeyOf(today)) return {text: 'Dated ahead, so the money moves only on ' + fmtDM(date) + '.', act: 'Paid today? Count it in ' + cycleLabel(dk)};
+  return null;
+}
+function renderFor() {
+  const F = $('#eForF'); if (!F || !state.config) return;
+  const date = $('#eDate').value, c = (state.config.categories || []).find(x => x.id === $('#eCat').value), ty = (c && c.type) || 'Expense';
+  const on = forOk() && ty !== 'Transfer' && /^\d{4}-\d{2}-\d{2}$/.test(date);
+  F.hidden = !on; if (!on) return;
+  const f = forKey(entryFor, date), open = entryForOpen || !!f;
+  $('#eForNow').textContent = cycleLabel(f || cycleKeyOf(date)) + (f ? (f > cycleKeyOf(date) ? ' · paid in advance' : ' · paid late') : '');
+  F.classList.toggle('set', !!f);
+  $('#eForChg').hidden = open;
+  const seg = $('#eForSeg'); seg.hidden = !open;
+  if (open) paint(seg, forChoices(date, f).map(o => `<button type="button" class="segb" data-act="e-for" data-k="${o.k}" aria-pressed="${o.on}">${esc(o.label)}${o.own ? '<small>its month</small>' : ''}</button>`).join(''));
+  const h = forHint(date, f, ty, todayStr()), hb = $('#eForHint');
+  paint(hb, h ? esc(h.text) + (h.act ? ` <button type="button" class="linkbtn" data-act="e-for-today">${esc(h.act)}</button>` : '') : ''); hb.hidden = !h;
 }
 
 // Extra words that point to each starting category (matched by its ID, so renaming a category keeps them).
@@ -8256,7 +8321,7 @@ function setCat(id, fromText) {
   else { show.textContent = ''; show.className = ''; }
   document.querySelectorAll('#eCatChips .chipb').forEach(b => b.setAttribute('aria-pressed', String(!!c && b.dataset.id === c.id)));
   chipsShow($('#eCatChips'));
-  updCardHint(); discTagChips();
+  updCardHint(); discTagChips(); renderFor();
 }
 // Quick-pick buttons: the pinned ones first (config.chips, in that order), then the other spending
 // categories in Setup order, then income and transfers. A category's short label (c.short) is used if set.
@@ -8404,6 +8469,7 @@ function openEntry(t) {
   else payMode = ''; // older entry with no payment recorded: left as it is unless you pick one
   $('#eCat').value = startCat; // $('#eCatText').value = '';  (say-or-type box commented out)
   ['#eCatChips', '#ePayChips', '#ePayCardChips', '#eInvChips'].forEach(sel => { $(sel).scrollLeft = 0; delete $(sel).dataset.mode; });
+  entryFor = t ? forKey(t.for, t.date) : ''; entryForOpen = false;
   $('#entryScrim').hidden = false; // shown first so the rows can measure themselves
   setCat(startCat); setEntryDate(t ? t.date : todayStr()); remFillFor(t);
   $('#eDel').hidden = !t; $('#eDel').classList.remove('armed'); $('#eDel').textContent = 'Delete';
@@ -8460,6 +8526,9 @@ async function saveEntry(again) {
   const t = {id: editing ? editing.id : newId(), date, amount: amt, cat, acct, card, note: $('#eNote').value.trim(),
     member: $('#eMember').value.trim(), tag: $('#eTag').value.trim(), at: editing ? (editing.at || 1) : Date.now(), refund: inv ? false : rd ? true : refund}; // an old entry with no Created at stays old when edited
   if (invTo) t.inv = invTo;
+  // The budget month: spending and income only. With an older sheet script it can't be chosen, and an edit keeps what the entry had.
+  const forV = ((X.cm[cat] || {}).type || 'Expense') === 'Transfer' ? '' : forOk() ? forKey(entryFor, date) : editing ? forKey(editing.for, date) : '';
+  if (forV) t.for = forV;
   if (rd) { t.cost = rdC; t.take = rdTk; } // refund stays on, so an older app also moves the bank up (its "money coming in" rule)
   const wasEditing = editing, oldT = wasEditing ? (X.txns.find(x => x.id === wasEditing.id) || wasEditing) : null;
   if (isEntry()) state.mine[t.id] = 1;
@@ -8467,11 +8536,11 @@ async function saveEntry(again) {
   try { remAfterSave(t, X); } catch (e) { console.error('reminder', e); }
   const pref = readPref();
   writePref({cat, bank: (payMode === 'bank' || pay || inv) && payAcct ? payAcct : pref.bank || '', card: card || pref.card || '', inv: invTo || pref.inv || ''});
-  const k = cycleKeyOf(date);
+  const k = budgetKey(t);
   impactToast(k === state.cur ? 'Saved' : 'Saved in ' + cycleLabel(k), oldT, t, X); buzz(12);
   // Save & add another: the cursor goes back to Amount only if you were typing (keyboard up) or have a mouse. A phone whose
   // keyboard you already put away stays quiet.
-  if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); renderPay(); if (keyboardUp() || !coarse.matches) focusBox($('#eAmt')); else dropKeyboard(); }
+  if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); entryFor = ''; entryForOpen = false; renderPay(); renderFor(); if (keyboardUp() || !coarse.matches) focusBox($('#eAmt')); else dropKeyboard(); }
   else closeEntry();
 }
 
@@ -8538,9 +8607,9 @@ async function offerFile(filename, text, mime) {
 function showCopy(title, text) { $('#copyTitle').textContent = title; $('#copyText').value = text; $('#copyScrim').hidden = false; setTimeout(() => { $('#copyText').select(); }, 30); }
 function toCSV(X) {
   const q = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  const head = ['Date', 'Cycle', 'Type', 'Category', 'Amount', 'Account', 'Note', 'For whom', 'Tag', 'Card', 'Card bill date'];
+  const head = ['Date', 'Cycle', 'Type', 'Category', 'Amount', 'Account', 'Note', 'For whom', 'Tag', 'Card', 'Card bill date', 'Paid in another month'];
   const rows = X.txns.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).map(t => { const c = X.cm[t.cat] || {};
-    return [t.date, cycleLabel(cycleKeyOf(t.date)), X.typeOf(t), c.name || 'Unlisted', t.refund ? -t.amount : t.amount, (X.am[t.acct] || {}).name || '', t.note, t.member, t.tag, cardName(t.card), cardBillDate(t, X)].map(q).join(','); });
+    return [t.date, cycleLabel(budgetKey(t)), X.typeOf(t), c.name || 'Unlisted', t.refund ? -t.amount : t.amount, (X.am[t.acct] || {}).name || '', t.note, t.member, t.tag, cardName(t.card), cardBillDate(t, X), forText(t) ? 'Yes, ' + forText(t) : ''].map(q).join(','); });
   return [head.join(',')].concat(rows).join('\n');
 }
 let pendingImport = null;
@@ -8707,6 +8776,9 @@ document.addEventListener('click', ev => {
   if (a === 'e-date') setEntryDate(ymd(new Date(parseYmd(todayStr()).getTime() + (+b.dataset.d) * 864e5)));
   else if (a === 'e-cal') { const pk = $('#eDatePick'); pk.value = $('#eDate').value || todayStr(); try { pk.showPicker(); } catch (e) { pk.focus(); pk.click(); } }
   else if (a === 'e-chip') setCat(b.dataset.id);
+  else if (a === 'e-for') { const k = b.dataset.k; entryFor = k === cycleKeyOf($('#eDate').value) ? '' : k; entryForOpen = true; renderFor(); }
+  else if (a === 'e-for-open') { entryForOpen = true; renderFor(); }
+  else if (a === 'e-for-today') { entryFor = cycleKeyOf($('#eDate').value); entryForOpen = true; setEntryDate(todayStr()); requestAnimationFrame(remPreview); }
   else if (a === 'e-pay') setPay(b.dataset.v);
   else if (a === 'e-acct') { payAcct = b.dataset.id; renderPay(); }
   else if (a === 'e-cardpick') { payCard = b.dataset.id; renderPay(); }

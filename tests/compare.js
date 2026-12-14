@@ -15,7 +15,7 @@ const {execFileSync} = require('node:child_process');
 const X = require('./lib/extract');
 
 // Every name either engine may need; a name one of them does not have is left out for that one.
-const NAMES = ['pad', 'ymd', 'parseYmd', 'dayDiff', 'r2', 'lastDay', 'clampDay', 'dayOf', 'addDays', 'startDay', 'cycleKeyOf', 'cycleRange', 'elapsed', 'TIME_KEY', 'owedVal', 'isLiveAcct',
+const NAMES = ['pad', 'ymd', 'parseYmd', 'dayDiff', 'r2', 'lastDay', 'clampDay', 'dayOf', 'addDays', 'startDay', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'cycleRange', 'elapsed', 'TIME_KEY', 'owedVal', 'isLiveAcct',
   'afterRecord', 'isSched', 'countsLive', 'acctResolver', 'namesDecide', 'isCardPay', 'isInvest', 'isRedeem', 'rdCost', 'rdTake', 'rdProfit', 'isDisc', 'DISC_YEAR', 'discBudget', 'discYear', 'isAtm', 'moneyMoves', 'cycleTotals', 'ctx',
   'stmtFor', 'stepStmt', 'dueFor', 'PAID_EPS', 'dueOf', 'cardList', 'cardBase', 'ADJ_TAG', 'isCardAdj', 'cardLedger', 'cardOwedAsOf',
   'isLumpy', 'budgetVer', 'budgetFor', 'budgetOf', 'cycleOutlook', 'budgetLeft', 'avgSpend', 'wealthCalc'];

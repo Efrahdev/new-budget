@@ -51,7 +51,7 @@ function liveSheet() {
 }
 
 /* A phone running the new app, with the app's own sync code. The script answers through fetch, as on a real phone. */
-const NAMES = ['pad', 'cycleKeyOf', 'startDay', 'r2', 'INV_PFX', 'invSplit', 'invPack', 'txnBody', 'placeTxn', 'dropTxn', 'remNorm', 'remState',
+const NAMES = ['pad', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'startDay', 'r2', 'INV_PFX', 'invSplit', 'invPack', 'txnBody', 'placeTxn', 'dropTxn', 'remNorm', 'remState',
   'CFG_LISTS', 'cjson', 'cfgCopy', 'cfgOrder', 'cfgApply', 'cfgDiff', 'cfgAfter', 'GS_NEED', 'SETUP_FN', 'gsHas', 'gsOld', 'NEW_OPS', 'oldWay', 'wireOps', 'redoOld',
   'applyLocal', 'fromServer', 'takeReply', 'call', 'REM_TRIES', 'remRetry', 'restoreDone', 'flush', 'RESTORE_GS', 'restoreBlock', 'API'];
 function phone(gas, o = {}) {

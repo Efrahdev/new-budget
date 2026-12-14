@@ -24,7 +24,7 @@ function load(o = {}) {
     cashInHand: () => o.cash || {any: false, v: 0, accts: []}, balNote: () => 'note', fmtDM: () => '1 Dec', readPref: () => ({ovOpen: o.ovOpen}),
     Math, Date, Object, String, Number, Array, JSON, isFinite, parseInt, Set};
   const f = X.load(SRC, ['pad', 'parseYmd', 'dayDiff', 'r2', 'pct', 'STATUS_WORD', 'isLumpy', 'budgetVer', 'budgetFor', 'budgetOf', 'catStatus',
-    'isDisc', 'discIds', 'DISC_YEAR', 'discBudget', 'discYear', 'yearFrac', 'discSt', 'BC_CAP', 'budgetChart', 'OV_OPEN_FIRST', 'ovIsOpen', 'ovSec', 'budgetChartHtml', 'cashCardHtml'], sb);
+    'isDisc', 'discIds', 'DISC_YEAR', 'discBudget', 'MONTH_KEY', 'forKey', 'yearOf', 'monthOf', 'discYear', 'yearFrac', 'discSt', 'BC_CAP', 'budgetChart', 'OV_OPEN_FIRST', 'ovIsOpen', 'ovSec', 'budgetChartHtml', 'cashCardHtml'], sb);
   const Xc = {cm, txns: o.txns || [], latest: {cash: {v: 4200, date: '2026-12-01'}}};
   return {f, Xc};
 }

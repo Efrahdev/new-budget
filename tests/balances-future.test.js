@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const X = require('./lib/extract');
 
-const NAMES = ['pad', 'ymd', 'parseYmd', 'r2', 'cycleKeyOf', 'TIME_KEY', 'owedVal', 'isLiveAcct', 'afterRecord', 'isSched', 'countsLive',
+const NAMES = ['pad', 'ymd', 'parseYmd', 'r2', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'TIME_KEY', 'owedVal', 'isLiveAcct', 'afterRecord', 'isSched', 'countsLive',
   'acctResolver', 'namesDecide', 'isCardPay', 'isInvest', 'isRedeem', 'rdCost', 'rdTake', 'rdProfit', 'isAtm', 'moneyMoves', 'cycleTotals', 'ctx'];
 function run(today, txns, balances) {
   const cfg = {cycleStartDay: 25, migrations: {roles: 1}, categories: [{id: 'groc', name: 'Groceries', type: 'Expense'}, {id: 'sal', name: 'Salary', type: 'Income'},

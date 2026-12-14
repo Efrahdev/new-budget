@@ -10,7 +10,7 @@ const {loadCode} = require('./lib/fakegas');
 
 const SRC = X.read('index.html');
 const plain = o => JSON.parse(JSON.stringify(o));
-const NAMES = ['pad', 'ymd', 'parseYmd', 'r2', 'cycleKeyOf', 'TIME_KEY', 'owedVal', 'isLiveAcct', 'afterRecord', 'isSched', 'countsLive',
+const NAMES = ['pad', 'ymd', 'parseYmd', 'r2', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'TIME_KEY', 'owedVal', 'isLiveAcct', 'afterRecord', 'isSched', 'countsLive',
   'acctResolver', 'namesDecide', 'isCardPay', 'isInvest', 'isRedeem', 'rdCost', 'rdTake', 'rdProfit', 'isAtm', 'moneyMoves', 'cycleTotals', 'ctx',
   'invCost', 'redeemPlan', 'INV_PFX', 'invSplit', 'invPack', 'txnBody', 'invRoute', 'rdGainText', 'entLine'];
 const CFG = () => ({cycleStartDay: 25, migrations: {roles: 1}, categories: [{id: 'groc', name: 'Groceries', type: 'Expense'}, {id: 'sal', name: 'Salary', type: 'Income'},
@@ -113,7 +113,7 @@ test('a sale typed before the value was recorded is inside that record (the over
 });
 
 test('storage: one row in the Entries tab, Card column "inv:<id>|<put in>|<taken off>"', () => {
-  const f = X.load(SRC, ['r2', 'INV_PFX', 'invSplit', 'invPack', 'txnBody'], {Date, String});
+  const f = X.load(SRC, ['r2', 'INV_PFX', 'invSplit', 'invPack', 'MONTH_KEY', 'forKey', 'txnBody'], {Date, String});
   const t = {id: 'r1', date: '2026-12-10', amount: 60000, cat: 'redeem', acct: 'b1', inv: 'mf', cost: 50000, take: 60000, refund: true, at: 5};
   assert.equal(f.invPack(t), 'inv:mf|50000|60000');
   assert.equal(f.invPack({inv: 'mf'}), 'inv:mf', 'money put in is stored exactly as before');
@@ -145,7 +145,7 @@ test('the row goes through the new script and the live (afdaf22) script unchange
 });
 
 test('the live app (afdaf22) reads the row: the bank goes up by what was received, nothing breaks, and it sends the row back unchanged', () => {
-  const names = ['pad', 'ymd', 'parseYmd', 'r2', 'cycleKeyOf', 'TIME_KEY', 'owedVal', 'isLiveAcct', 'afterRecord', 'countsLive', 'acctResolver',
+  const names = ['pad', 'ymd', 'parseYmd', 'r2', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'TIME_KEY', 'owedVal', 'isLiveAcct', 'afterRecord', 'countsLive', 'acctResolver',
     'isCardPay', 'isInvest', 'isAtm', 'moneyMoves', 'cycleTotals', 'ctx', 'INV_PFX', 'txnBody'].filter(n => X.findFunction(OLD_APP, n) || X.findDecl(OLD_APP, n));
   const old = X.load(OLD_APP, ['INV_PFX', 'txnBody'], {Date, String});
   const t = plain(old.txnBody(ROW));
