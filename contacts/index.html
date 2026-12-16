@@ -34,7 +34,7 @@ var NB = nbNames(location.pathname);
 if (NB.live) document.documentElement.classList.add('v1'); // 12 Dec 2026: the live app keeps its blue look
 function nbMark(doc, title) {
   /* Step 0 (Dec 2026), renamed 11 Dec 2026: on New Budget (the parallel copy) every screen shows the New Budget name,
-     in the tab title and the home-screen name. No ribbon: the green theme and the name tell it apart from the live app.
+     in the tab title and the home-screen name. No ribbon: the deep-blue theme (16 Dec 2026; green before) and the name tell it apart from the live app.
      Never called on /budget/. Keep this function the same in index.html, contacts/index.html and reader/js/boot.js
      (tests/isolation.test.js checks it). */
   if (title) doc.title = title;
@@ -63,25 +63,25 @@ if (!NB.live && !document.documentElement.classList.contains('embedded')) nbMark
 :root{color-scheme:light;--fsu:1;--fsv:1;--fs:calc(var(--fsu) * var(--fsv));--inset:0px;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--read:var(--f-body);--bar-h:116px;--ease:cubic-bezier(.2,.8,.2,1);
   --bg:#f2f3f7;--surface:#ffffff;--surface2:#f6f7fa;--field:#ffffff;--line:rgba(16,24,40,.08);--line2:rgba(16,24,40,.14);--text:#0b0d12;--muted:#636b7d;--faint:#9aa1b0;
-  --accent:#1f7a4d;--accent-bg:rgba(31,122,77,.09);--danger:#d93f45;--danger-bg:rgba(229,72,77,.09);--ok:#16a34a;--warn:#d98a06;
-  --call:#15803d;--call-bg:rgba(22,163,74,.09);--sms:#2563eb;--sms-bg:rgba(37,99,235,.08);--wa:#16883f;--wa-bg:rgba(22,136,63,.09);
-  --glass:rgba(242,243,247,.82);--press:rgba(16,24,40,.035);--sel:rgba(31,122,77,.07);
-  --btn-a:#2a8a5a;--btn-b:#17663f;--shade:0 1px 2px rgba(16,24,40,.04),0 8px 24px -14px rgba(16,24,40,.16);--shade-float:0 10px 30px -10px rgba(16,24,40,.28),0 2px 8px rgba(16,24,40,.06);
-  --toast-bg:rgba(22,24,31,.92);--toast-ink:#f5f7fb;--dl-add:#1a7f37;--dl-add-bg:#e6ffec;--dl-del:#cf222e;--dl-del-bg:#ffebe9}
+  --accent:#1d4f8c;--accent-bg:rgba(29,79,140,.09);--danger:#d93f45;--danger-bg:rgba(229,72,77,.09);--ok:#0a86a8;--warn:#d98a06;
+  --call:#0b7792;--call-bg:rgba(11,119,146,.09);--sms:#2563eb;--sms-bg:rgba(37,99,235,.08);--wa:#3d6189;--wa-bg:rgba(61,97,137,.10);
+  --glass:rgba(242,243,247,.82);--press:rgba(16,24,40,.035);--sel:rgba(29,79,140,.07);
+  --btn-a:#2a63a6;--btn-b:#173f73;--shade:0 1px 2px rgba(16,24,40,.04),0 8px 24px -14px rgba(16,24,40,.16);--shade-float:0 10px 30px -10px rgba(16,24,40,.28),0 2px 8px rgba(16,24,40,.06);
+  --toast-bg:rgba(22,24,31,.92);--toast-ink:#f5f7fb;--dl-add:#1a437f;--dl-add-bg:#e6f0ff;--dl-del:#cf222e;--dl-del-bg:#ffebe9}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
   --bg:#07080c;--surface:#111318;--surface2:#171a21;--field:#111318;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--text:#f3f5f9;--muted:#8d96a8;--faint:#5f6777;
-  --accent:#55b085;--accent-bg:rgba(85,176,133,.14);--danger:#ff7378;--danger-bg:rgba(255,99,105,.13);--ok:#2fbf6a;--warn:#f2a93b;
-  --call:#4fc883;--call-bg:rgba(47,191,106,.12);--sms:#7aa2ff;--sms-bg:rgba(122,162,255,.12);--wa:#5cc77a;--wa-bg:rgba(92,199,122,.12);
-  --glass:rgba(7,8,12,.82);--press:rgba(255,255,255,.04);--sel:rgba(85,176,133,.10);
-  --btn-a:#2f8f5d;--btn-b:#1d6e46;--shade:0 0 0 1px rgba(255,255,255,.02),0 10px 28px -16px rgba(0,0,0,.9);--shade-float:0 14px 34px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.05);
-  --toast-bg:rgba(236,239,246,.94);--toast-ink:#0b0d12;--dl-add:#7ee2a0;--dl-add-bg:rgba(46,160,67,.14);--dl-del:#ff9e97;--dl-del-bg:rgba(248,81,73,.13)}}
+  --accent:#72a3dc;--accent-bg:rgba(114,163,220,.14);--danger:#ff7378;--danger-bg:rgba(255,99,105,.13);--ok:#2bb4d6;--warn:#f2a93b;
+  --call:#4cc2df;--call-bg:rgba(76,194,223,.12);--sms:#7aa2ff;--sms-bg:rgba(122,162,255,.12);--wa:#9db7d6;--wa-bg:rgba(157,183,214,.12);
+  --glass:rgba(7,8,12,.82);--press:rgba(255,255,255,.04);--sel:rgba(114,163,220,.10);
+  --btn-a:#2f67a8;--btn-b:#1d4a80;--shade:0 0 0 1px rgba(255,255,255,.02),0 10px 28px -16px rgba(0,0,0,.9);--shade-float:0 14px 34px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.05);
+  --toast-bg:rgba(236,239,246,.94);--toast-ink:#0b0d12;--dl-add:#7ea5e2;--dl-add-bg:rgba(46,95,160,.14);--dl-del:#ff9e97;--dl-del-bg:rgba(248,81,73,.13)}}
 :root[data-theme="dark"]{color-scheme:dark;
   --bg:#07080c;--surface:#111318;--surface2:#171a21;--field:#111318;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--text:#f3f5f9;--muted:#8d96a8;--faint:#5f6777;
-  --accent:#55b085;--accent-bg:rgba(85,176,133,.14);--danger:#ff7378;--danger-bg:rgba(255,99,105,.13);--ok:#2fbf6a;--warn:#f2a93b;
-  --call:#4fc883;--call-bg:rgba(47,191,106,.12);--sms:#7aa2ff;--sms-bg:rgba(122,162,255,.12);--wa:#5cc77a;--wa-bg:rgba(92,199,122,.12);
-  --glass:rgba(7,8,12,.82);--press:rgba(255,255,255,.04);--sel:rgba(85,176,133,.10);
-  --btn-a:#2f8f5d;--btn-b:#1d6e46;--shade:0 0 0 1px rgba(255,255,255,.02),0 10px 28px -16px rgba(0,0,0,.9);--shade-float:0 14px 34px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.05);
-  --toast-bg:rgba(236,239,246,.94);--toast-ink:#0b0d12;--dl-add:#7ee2a0;--dl-add-bg:rgba(46,160,67,.14);--dl-del:#ff9e97;--dl-del-bg:rgba(248,81,73,.13)}
+  --accent:#72a3dc;--accent-bg:rgba(114,163,220,.14);--danger:#ff7378;--danger-bg:rgba(255,99,105,.13);--ok:#2bb4d6;--warn:#f2a93b;
+  --call:#4cc2df;--call-bg:rgba(76,194,223,.12);--sms:#7aa2ff;--sms-bg:rgba(122,162,255,.12);--wa:#9db7d6;--wa-bg:rgba(157,183,214,.12);
+  --glass:rgba(7,8,12,.82);--press:rgba(255,255,255,.04);--sel:rgba(114,163,220,.10);
+  --btn-a:#2f67a8;--btn-b:#1d4a80;--shade:0 0 0 1px rgba(255,255,255,.02),0 10px 28px -16px rgba(0,0,0,.9);--shade-float:0 14px 34px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.05);
+  --toast-bg:rgba(236,239,246,.94);--toast-ink:#0b0d12;--dl-add:#7ea5e2;--dl-add-bg:rgba(46,95,160,.14);--dl-del:#ff9e97;--dl-del-bg:rgba(248,81,73,.13)}
 /* The live app (/budget/, class v1) keeps its original blue look; New Budget is green (12 Dec 2026). */
 html.v1{--accent:#2563eb;--accent-bg:rgba(37,99,235,.09);--sel:rgba(37,99,235,.07);--btn-a:#3b76ff;--btn-b:#1f54e0;}
 @media (prefers-color-scheme: dark){html.v1:not([data-theme="light"]){--accent:#7aa2ff;--accent-bg:rgba(122,162,255,.14);--sel:rgba(122,162,255,.10);--btn-a:#4a7fff;--btn-b:#2a58e6;}}
@@ -433,7 +433,7 @@ body.searching .titlebar{display:none}
 .ic .i{width:18px;height:18px}
 /* the add button: the budget's soft gradient, floating above the budget's bottom bar (--inset is the room that bar takes) */
 .cfab{position:fixed;z-index:24;right:max(16px,calc((100vw - 600px)/2 + 16px));bottom:calc(var(--inset) + 10px + env(safe-area-inset-bottom));width:51px;height:51px;border-radius:16px;border:0;display:grid;place-items:center;color:#fff;
-  background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(155deg,color-mix(in srgb,var(--btn-a) 82%,#a8dcc0),var(--btn-b));
+  background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(155deg,color-mix(in srgb,var(--btn-a) 82%,#a8bbdc),var(--btn-b));
   box-shadow:0 14px 28px -12px color-mix(in srgb,var(--btn-b) 75%,transparent),0 2px 6px -2px color-mix(in srgb,var(--btn-b) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .2s}
 .cfab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .cfab:active{transform:scale(.92)}
@@ -635,7 +635,7 @@ const I={
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* ---------- palettes ---------- */
-const PAL=[['#6a64b8','#56789f'],['#9a6a86','#7469a8'],['#4b847a','#567a9c'],['#a3845a','#9c6a74'],['#5a72a3','#7470a8'],['#a27461','#93626a'],['#55806f','#76875c'],['#83679f','#626ba0'],['#55809b','#558678'],['#966a6e','#a08660']];
+const PAL=[['#6a64b8','#56789f'],['#9a6a86','#7469a8'],['#4b5b84','#567a9c'],['#a3845a','#9c6a74'],['#5a72a3','#7470a8'],['#a27461','#93626a'],['#556380','#5c7787'],['#83679f','#626ba0'],['#55809b','#556486'],['#966a6e','#a08660']];
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const pal=c=>PAL[hash(c.id||'x')%PAL.length];
 const DEFAULT_TAGS=['BT','E31','DB','South Point'];

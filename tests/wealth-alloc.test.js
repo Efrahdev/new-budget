@@ -17,7 +17,7 @@ function load(latest) {
   const sb = {state: {config: {accounts: ACCTS}}, Object, Math, String,
     WK: {Bank: ['Bank accounts', 'i-bank', '#3b82f6'], FD: ['Fixed deposits', 'i-lock', '#8b5cf6'], Gold: ['Gold', 'c-spark', '#eab308']}, KIND_LABEL: {},
     rs: v => 'Rs ' + Math.round(v), esc: s => String(s), fmtDM: d => d.slice(8) + '/' + d.slice(5, 7)};
-  const f = X.load(SRC, ['wealthGroups', 'wkOf', 'wxPct', 'wxPctTxt', 'wealthAlloc', 'allocCardHtml'], sb);
+  const f = X.load(SRC, ['wealthGroups', 'wkOf', 'ALLOC_BLUE', 'allocCol', 'wxPct', 'wxPctTxt', 'wealthAlloc', 'allocCardHtml'], sb);
   return {f, Xc: {latest}};
 }
 

@@ -32,7 +32,7 @@ var NB = nbNames(location.pathname);
 var APP_NAME = NB.live ? 'Budget Tracker' : 'New Budget', APP_SHORT = NB.live ? 'Budget' : 'New Budget'; // 12 Dec 2026: live keeps its own name
 function nbMark(doc, title) {
   /* Step 0 (Dec 2026), renamed 11 Dec 2026: on New Budget (the parallel copy) every screen shows the New Budget name,
-     in the tab title and the home-screen name. No ribbon: the green theme and the name tell it apart from the live app.
+     in the tab title and the home-screen name. No ribbon: the deep-blue theme (16 Dec 2026; green before) and the name tell it apart from the live app.
      Never called on /budget/. Keep this function the same in index.html, contacts/index.html and reader/js/boot.js
      (tests/isolation.test.js checks it). */
   if (title) doc.title = title;
@@ -51,7 +51,7 @@ if (!NB.live) nbMark(document, 'New Budget');
 <meta name="apple-mobile-web-app-title" content="New Budget">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
-/* 12 Dec 2026: the live app (/budget/) keeps its own name, icon and blue look ("v1"); New Budget (/new-budget/) is green.
+/* 12 Dec 2026: the live app (/budget/) keeps its own name, icon and blue look ("v1"); New Budget (/new-budget/) was green, deep blue since 16 Dec 2026.
    Same code in both repos: the address decides. The manifest is chosen here too, so each installed app keeps its own
    name and icon (the app id is the same "./" in both manifests, so installed phones update in place). */
 (function () {
@@ -69,7 +69,7 @@ if (!NB.live) nbMark(document, 'New Budget');
 /* ============================================================================================================
    Budget Tracker design system: "calm glass".
    The page is softly lit; cards are solid and quiet; everything that floats (top bar, navigation, sheets,
-   toasts, the add button) is frosted glass. One accent (dark green), one hero gradient, and status colours that only
+   toasts, the add button) is frosted glass. One accent (deep blue; Wealth alone keeps its emerald), one hero gradient, and status colours that only
    ever mean status: good = on track · warn = running ahead of the month · bad = over budget · pur = spent outside
    the plan. A status colour always sits beside a word that says the same.
    Every font size is calc(Npx*var(--fs,1)): --fs = your Text size (--fsu) × the screen's scale (--fsv, TVs).
@@ -83,24 +83,24 @@ if (!NB.live) nbMark(document, 'New Budget');
   --fill:rgba(118,118,128,.12); --fill-2:rgba(118,118,128,.07); --fill-3:rgba(118,118,128,.18);
   --ink:#0b0d12; --ink-2:#3c4352; --ink-3:#636b7d;
   --rule:rgba(16,24,40,.08); --rule-2:rgba(16,24,40,.15);
-  --accent:#1f7a4d; --accent-ink:#ffffff; --accent-soft:rgba(31,122,77,.10); --accent-line:rgba(31,122,77,.35); --margin:#1f7a4d;
-  --btn-a:#2a8a5a; --btn-b:#17663f;
-  --good:#16a34a; --warn:#f59e0b; --bad:#e5484d; --pur:#8b5cf6;
-  --good-soft:#e6f6ec; --warn-soft:#fff3d6; --bad-soft:#fde8e8; --pur-soft:#f0eaff;
-  --good-ink:#11743a; --warn-ink:#8f5400; --bad-ink:#b4232a; --pur-ink:#6d3fd6;
-  --viz-inc:#d9e1ec; --viz-wash:rgba(31,122,77,.10);
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  --accent:#1d4f8c; --accent-ink:#ffffff; --accent-soft:rgba(29,79,140,.10); --accent-line:rgba(29,79,140,.35); --margin:#1d4f8c;
+  --btn-a:#2a63a6; --btn-b:#173f73;
+  --good:#0a86a8; --warn:#f59e0b; --bad:#e5484d; --pur:#8b5cf6;
+  --good-soft:#e1f2f7; --warn-soft:#fff3d6; --bad-soft:#fde8e8; --pur-soft:#f0eaff;
+  --good-ink:#075e78; --warn-ink:#8f5400; --bad-ink:#b4232a; --pur-ink:#6d3fd6;
+  --viz-inc:#d9e1ec; --viz-wash:rgba(29,79,140,.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#0aa3c2; --s4:#eda100;
   --glass:rgba(248,249,252,.72); --glass-2:rgba(255,255,255,.80); --glass-line:rgba(255,255,255,.7); --glass-edge:rgba(16,24,40,.08);
-  --ovb-a:#ffffff; --ovb-b:#f3f6fb; --ovb-ink:#0f1729; --ovb-ink-2:#5d6676; --ovb-rule:rgba(16,24,40,.075); --ovb-edge:rgba(16,24,40,.08); --ovb-good:#13803d; --ovb-warn:#a35f00; --ovb-bad:#c4262f;
-  --ovb-wash:rgba(31,122,77,.07); --ovb-track:rgba(16,24,40,.08); --ovb-hover:rgba(16,24,40,.035); --ovb-press:rgba(16,24,40,.06); --ovb-sheen:rgba(255,255,255,.9); --ovb-hl:rgba(255,255,255,1); --ovb-lo:rgba(16,24,40,.04); --ovb-drop:0 1px 2px rgba(16,24,40,.05),0 16px 32px -20px rgba(16,24,40,.28);
-  --wx-a:#f0fdf7; --wx-b:#e3f8ee; --wx-c:#d4f3ec; --wx-g1:rgba(16,185,129,.20); --wx-g2:rgba(20,184,166,.16); --wx-shine:rgba(255,255,255,.75); --wx-ink:#04261c; --wx-ink-2:#3d6657; --wx-ink-3:#14453a; --wx-panel:rgba(255,255,255,.62); --wx-panel-2:rgba(255,255,255,.7); --wx-line:rgba(6,95,70,.11); --wx-hover:rgba(6,95,70,.05); --wx-press:rgba(6,95,70,.09); --wx-up:#047857; --wx-down:#b91c1c; --wx-shadow:0 1px 2px rgba(6,78,59,.06),0 22px 44px -26px rgba(6,95,70,.38),inset 0 1px 0 rgba(255,255,255,.9);
-  --hero-a:#062317; --hero-b:#0f5133; --hero-c:#1f7a4d; --hero-glow-1:rgba(74,190,130,.38); --hero-glow-2:rgba(45,212,191,.22);
+  --ovb-a:#ffffff; --ovb-b:#f3f6fb; --ovb-ink:#0f1729; --ovb-ink-2:#5d6676; --ovb-rule:rgba(16,24,40,.075); --ovb-edge:rgba(16,24,40,.08); --ovb-good:#0a7290; --ovb-warn:#a35f00; --ovb-bad:#c4262f;
+  --ovb-wash:rgba(29,79,140,.07); --ovb-track:rgba(16,24,40,.08); --ovb-hover:rgba(16,24,40,.035); --ovb-press:rgba(16,24,40,.06); --ovb-sheen:rgba(255,255,255,.9); --ovb-hl:rgba(255,255,255,1); --ovb-lo:rgba(16,24,40,.04); --ovb-drop:0 1px 2px rgba(16,24,40,.05),0 16px 32px -20px rgba(16,24,40,.28);
+  --wx-a:#f1f6fc; --wx-b:#e4eef9; --wx-c:#d8e8f3; --wx-g1:rgba(37,99,180,.18); --wx-g2:rgba(14,150,184,.14); --wx-shine:rgba(255,255,255,.75); --wx-ink:#061a33; --wx-ink-2:#3e5672; --wx-ink-3:#15304f; --wx-panel:rgba(255,255,255,.62); --wx-panel-2:rgba(255,255,255,.7); --wx-line:rgba(15,55,105,.11); --wx-hover:rgba(15,55,105,.05); --wx-press:rgba(15,55,105,.09); --wx-up:#0a6f8c; --wx-down:#b91c1c; --wx-shadow:0 1px 2px rgba(10,40,80,.06),0 22px 44px -26px rgba(15,55,105,.38),inset 0 1px 0 rgba(255,255,255,.9);
+  --hero-a:#061629; --hero-b:#0f335f; --hero-c:#1d4f8c; --hero-glow-1:rgba(80,145,215,.38); --hero-glow-2:rgba(40,180,215,.22);
   --shade:0 1px 2px rgba(16,24,40,.04),0 8px 24px -14px rgba(16,24,40,.16);
   --shade-2:0 2px 6px rgba(16,24,40,.06),0 24px 48px -20px rgba(16,24,40,.28);
   --shade-float:0 10px 30px -10px rgba(16,24,40,.28),0 2px 8px rgba(16,24,40,.06);
   --scrim:rgba(10,14,26,.30);
   --toast-bg:rgba(22,24,31,.90); --toast-ink:#f5f7fb;
-  --aura-1:rgba(31,122,77,.11); --aura-2:rgba(22,140,90,.10); --aura-3:rgba(20,184,166,.07);
+  --aura-1:rgba(29,79,140,.11); --aura-2:rgba(22,100,155,.10); --aura-3:rgba(20,150,190,.07);
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636b7d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   --f-display:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -108,7 +108,7 @@ if (!NB.live) nbMark(document, 'New Budget');
   --r:20px; --r-sm:14px; --r-xs:10px;
   --ease:cubic-bezier(.2,.8,.2,1); --ease-out:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.32,.72,0,1);
   --tbh:58px; --nbh:66px; --sbw:264px; --gut:16px;
-  --card-a:#062317; --card-b:#0f5133; --card-ink:#ffffff;
+  --card-a:#061629; --card-b:#0f335f; --card-ink:#ffffff;
 }
 @supports (transition-timing-function:linear(0,1)){:root{
   --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 15.5%,.938 20.7%,1.017 24.3%,1.061 28.1%,1.07 30.4%,1.064 33.4%,1.018 41.3%,.999 46.5%,.993 52.5%,1.001 70%,1);
@@ -119,53 +119,58 @@ if (!NB.live) nbMark(document, 'New Budget');
   --fill:rgba(118,118,128,.24); --fill-2:rgba(118,118,128,.14); --fill-3:rgba(118,118,128,.32);
   --ink:#f3f5f9; --ink-2:#b9c0ce; --ink-3:#8d96a8;
   --rule:rgba(255,255,255,.07); --rule-2:rgba(255,255,255,.14);
-  --accent:#55b085; --accent-ink:#03160c; --accent-soft:rgba(85,176,133,.15); --accent-line:rgba(85,176,133,.45); --margin:#55b085;
-  --btn-a:#2f8f5d; --btn-b:#1d6e46;
-  --good:#2fbf6a; --warn:#f2a93b; --bad:#ff6369; --pur:#a78bfa;
-  --good-soft:rgba(47,191,106,.14); --warn-soft:rgba(242,169,59,.16); --bad-soft:rgba(255,99,105,.15); --pur-soft:rgba(167,139,250,.16);
-  --good-ink:#5fe39a; --warn-ink:#ffc46b; --bad-ink:#ff8f93; --pur-ink:#c4b2ff;
-  --viz-inc:#283041; --viz-wash:rgba(85,176,133,.16);
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+  --accent:#72a3dc; --accent-ink:#04132b; --accent-soft:rgba(114,163,220,.15); --accent-line:rgba(114,163,220,.45); --margin:#72a3dc;
+  --btn-a:#2f67a8; --btn-b:#1d4a80;
+  --good:#2bb4d6; --warn:#f2a93b; --bad:#ff6369; --pur:#a78bfa;
+  --good-soft:rgba(43,180,214,.14); --warn-soft:rgba(242,169,59,.16); --bad-soft:rgba(255,99,105,.15); --pur-soft:rgba(167,139,250,.16);
+  --good-ink:#72d4ee; --warn-ink:#ffc46b; --bad-ink:#ff8f93; --pur-ink:#c4b2ff;
+  --viz-inc:#283041; --viz-wash:rgba(114,163,220,.16);
+  --s1:#3987e5; --s2:#d95926; --s3:#139fbd; --s4:#c98500;
   --glass:rgba(16,18,24,.70); --glass-2:rgba(24,27,34,.82); --glass-line:rgba(255,255,255,.07); --glass-edge:rgba(255,255,255,.08);
-  --ovb-a:#15171b; --ovb-b:#1d2026; --ovb-ink:#f3f4f6; --ovb-ink-2:#a3a8b2; --ovb-rule:rgba(255,255,255,.08); --ovb-edge:rgba(255,255,255,.08); --ovb-shadow:0 26px 50px -24px rgba(0,0,0,.95); --ovb-good:#4fc883; --ovb-warn:#f2b445; --ovb-bad:#ff7378;
+  --ovb-a:#15171b; --ovb-b:#1d2026; --ovb-ink:#f3f4f6; --ovb-ink-2:#a3a8b2; --ovb-rule:rgba(255,255,255,.08); --ovb-edge:rgba(255,255,255,.08); --ovb-shadow:0 26px 50px -24px rgba(0,0,0,.95); --ovb-good:#4cc2df; --ovb-warn:#f2b445; --ovb-bad:#ff7378;
   --ovb-wash:transparent; --ovb-track:rgba(255,255,255,.10); --ovb-hover:rgba(255,255,255,.05); --ovb-press:rgba(255,255,255,.08); --ovb-sheen:rgba(255,255,255,.045); --ovb-hl:rgba(255,255,255,.10); --ovb-lo:rgba(0,0,0,.28); --ovb-drop:0 1px 2px rgba(0,0,0,.3),0 12px 26px -16px rgba(0,0,0,.8);
-  --wx-a:#022c22; --wx-b:#065f46; --wx-c:#0f766e; --wx-g1:rgba(110,231,183,.34); --wx-g2:rgba(45,212,191,.28); --wx-shine:rgba(255,255,255,.16); --wx-ink:#fff; --wx-ink-2:rgba(255,255,255,.72); --wx-ink-3:rgba(255,255,255,.88); --wx-panel:rgba(255,255,255,.09); --wx-panel-2:rgba(255,255,255,.1); --wx-line:rgba(255,255,255,.11); --wx-hover:rgba(255,255,255,.07); --wx-press:rgba(255,255,255,.12); --wx-up:#a7f3d0; --wx-down:#fecaca; --wx-shadow:0 26px 50px -26px rgba(6,95,70,.7),inset 0 1px 0 rgba(255,255,255,.14);
-  --hero-a:#04140c; --hero-b:#0d4029; --hero-c:#1d6e45; --hero-glow-1:rgba(74,190,130,.28); --hero-glow-2:rgba(45,212,191,.16);
+  --wx-a:#04182f; --wx-b:#0b3a66; --wx-c:#0d5877; --wx-g1:rgba(120,180,240,.30); --wx-g2:rgba(45,190,225,.24); --wx-shine:rgba(255,255,255,.16); --wx-ink:#fff; --wx-ink-2:rgba(255,255,255,.72); --wx-ink-3:rgba(255,255,255,.88); --wx-panel:rgba(255,255,255,.09); --wx-panel-2:rgba(255,255,255,.1); --wx-line:rgba(255,255,255,.11); --wx-hover:rgba(255,255,255,.07); --wx-press:rgba(255,255,255,.12); --wx-up:#a9def2; --wx-down:#fecaca; --wx-shadow:0 26px 50px -26px rgba(10,45,95,.7),inset 0 1px 0 rgba(255,255,255,.14);
+  --hero-a:#040e1c; --hero-b:#0c2c53; --hero-c:#1d4a80; --hero-glow-1:rgba(80,145,215,.28); --hero-glow-2:rgba(40,180,215,.16);
   --shade:0 0 0 1px rgba(255,255,255,.02),0 10px 28px -16px rgba(0,0,0,.9);
   --shade-2:0 0 0 1px rgba(255,255,255,.03),0 26px 50px -20px rgba(0,0,0,.95);
   --shade-float:0 14px 34px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.05);
   --scrim:rgba(0,0,0,.5);
   --toast-bg:rgba(236,239,246,.94); --toast-ink:#0b0d12;
-  --aura-1:rgba(29,110,69,.20); --aura-2:rgba(22,140,90,.12); --aura-3:rgba(20,184,166,.08);
+  --aura-1:rgba(29,74,128,.20); --aura-2:rgba(22,100,155,.12); --aura-3:rgba(20,150,190,.08);
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d96a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  --card-a:#0e3a26; --card-b:#062014; --card-ink:#ecf6f0;}}
+  --card-a:#0e2a4b; --card-b:#06162b; --card-ink:#ecf2fa;}}
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#07080c; --sheet:#111318; --sheet-2:#171a21; --raise:#1b1e26;
   --fill:rgba(118,118,128,.24); --fill-2:rgba(118,118,128,.14); --fill-3:rgba(118,118,128,.32);
   --ink:#f3f5f9; --ink-2:#b9c0ce; --ink-3:#8d96a8;
   --rule:rgba(255,255,255,.07); --rule-2:rgba(255,255,255,.14);
-  --accent:#55b085; --accent-ink:#03160c; --accent-soft:rgba(85,176,133,.15); --accent-line:rgba(85,176,133,.45); --margin:#55b085;
-  --btn-a:#2f8f5d; --btn-b:#1d6e46;
-  --good:#2fbf6a; --warn:#f2a93b; --bad:#ff6369; --pur:#a78bfa;
-  --good-soft:rgba(47,191,106,.14); --warn-soft:rgba(242,169,59,.16); --bad-soft:rgba(255,99,105,.15); --pur-soft:rgba(167,139,250,.16);
-  --good-ink:#5fe39a; --warn-ink:#ffc46b; --bad-ink:#ff8f93; --pur-ink:#c4b2ff;
-  --viz-inc:#283041; --viz-wash:rgba(85,176,133,.16);
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+  --accent:#72a3dc; --accent-ink:#04132b; --accent-soft:rgba(114,163,220,.15); --accent-line:rgba(114,163,220,.45); --margin:#72a3dc;
+  --btn-a:#2f67a8; --btn-b:#1d4a80;
+  --good:#2bb4d6; --warn:#f2a93b; --bad:#ff6369; --pur:#a78bfa;
+  --good-soft:rgba(43,180,214,.14); --warn-soft:rgba(242,169,59,.16); --bad-soft:rgba(255,99,105,.15); --pur-soft:rgba(167,139,250,.16);
+  --good-ink:#72d4ee; --warn-ink:#ffc46b; --bad-ink:#ff8f93; --pur-ink:#c4b2ff;
+  --viz-inc:#283041; --viz-wash:rgba(114,163,220,.16);
+  --s1:#3987e5; --s2:#d95926; --s3:#139fbd; --s4:#c98500;
   --glass:rgba(16,18,24,.70); --glass-2:rgba(24,27,34,.82); --glass-line:rgba(255,255,255,.07); --glass-edge:rgba(255,255,255,.08);
-  --ovb-a:#15171b; --ovb-b:#1d2026; --ovb-ink:#f3f4f6; --ovb-ink-2:#a3a8b2; --ovb-rule:rgba(255,255,255,.08); --ovb-edge:rgba(255,255,255,.08); --ovb-shadow:0 26px 50px -24px rgba(0,0,0,.95); --ovb-good:#4fc883; --ovb-warn:#f2b445; --ovb-bad:#ff7378;
+  --ovb-a:#15171b; --ovb-b:#1d2026; --ovb-ink:#f3f4f6; --ovb-ink-2:#a3a8b2; --ovb-rule:rgba(255,255,255,.08); --ovb-edge:rgba(255,255,255,.08); --ovb-shadow:0 26px 50px -24px rgba(0,0,0,.95); --ovb-good:#4cc2df; --ovb-warn:#f2b445; --ovb-bad:#ff7378;
   --ovb-wash:transparent; --ovb-track:rgba(255,255,255,.10); --ovb-hover:rgba(255,255,255,.05); --ovb-press:rgba(255,255,255,.08); --ovb-sheen:rgba(255,255,255,.045); --ovb-hl:rgba(255,255,255,.10); --ovb-lo:rgba(0,0,0,.28); --ovb-drop:0 1px 2px rgba(0,0,0,.3),0 12px 26px -16px rgba(0,0,0,.8);
-  --wx-a:#022c22; --wx-b:#065f46; --wx-c:#0f766e; --wx-g1:rgba(110,231,183,.34); --wx-g2:rgba(45,212,191,.28); --wx-shine:rgba(255,255,255,.16); --wx-ink:#fff; --wx-ink-2:rgba(255,255,255,.72); --wx-ink-3:rgba(255,255,255,.88); --wx-panel:rgba(255,255,255,.09); --wx-panel-2:rgba(255,255,255,.1); --wx-line:rgba(255,255,255,.11); --wx-hover:rgba(255,255,255,.07); --wx-press:rgba(255,255,255,.12); --wx-up:#a7f3d0; --wx-down:#fecaca; --wx-shadow:0 26px 50px -26px rgba(6,95,70,.7),inset 0 1px 0 rgba(255,255,255,.14);
-  --hero-a:#04140c; --hero-b:#0d4029; --hero-c:#1d6e45; --hero-glow-1:rgba(74,190,130,.28); --hero-glow-2:rgba(45,212,191,.16);
+  --wx-a:#04182f; --wx-b:#0b3a66; --wx-c:#0d5877; --wx-g1:rgba(120,180,240,.30); --wx-g2:rgba(45,190,225,.24); --wx-shine:rgba(255,255,255,.16); --wx-ink:#fff; --wx-ink-2:rgba(255,255,255,.72); --wx-ink-3:rgba(255,255,255,.88); --wx-panel:rgba(255,255,255,.09); --wx-panel-2:rgba(255,255,255,.1); --wx-line:rgba(255,255,255,.11); --wx-hover:rgba(255,255,255,.07); --wx-press:rgba(255,255,255,.12); --wx-up:#a9def2; --wx-down:#fecaca; --wx-shadow:0 26px 50px -26px rgba(10,45,95,.7),inset 0 1px 0 rgba(255,255,255,.14);
+  --hero-a:#040e1c; --hero-b:#0c2c53; --hero-c:#1d4a80; --hero-glow-1:rgba(80,145,215,.28); --hero-glow-2:rgba(40,180,215,.16);
   --shade:0 0 0 1px rgba(255,255,255,.02),0 10px 28px -16px rgba(0,0,0,.9);
   --shade-2:0 0 0 1px rgba(255,255,255,.03),0 26px 50px -20px rgba(0,0,0,.95);
   --shade-float:0 14px 34px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.05);
   --scrim:rgba(0,0,0,.5);
   --toast-bg:rgba(236,239,246,.94); --toast-ink:#0b0d12;
-  --aura-1:rgba(29,110,69,.20); --aura-2:rgba(22,140,90,.12); --aura-3:rgba(20,184,166,.08);
+  --aura-1:rgba(29,74,128,.20); --aura-2:rgba(22,100,155,.12); --aura-3:rgba(20,150,190,.08);
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d96a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  --card-a:#0e3a26; --card-b:#062014; --card-ink:#ecf6f0;}
-/* The live app (/budget/, class v1 on <html>) keeps its original blue look; New Budget is green (12 Dec 2026). */
+  --card-a:#0e2a4b; --card-b:#06162b; --card-ink:#ecf2fa;}
+/* 16 Dec 2026 (owner): New Budget moved from green to deep blue, peacock and slate blue everywhere except the Wealth
+   page, which keeps its emerald look. These restore the green tokens inside Wealth only (the live app, v1, is untouched). */
+html:not(.v1) #v-wealth{--accent:#1f7a4d; --accent-ink:#ffffff; --accent-soft:rgba(31,122,77,.10); --accent-line:rgba(31,122,77,.35); --margin:#1f7a4d; --btn-a:#2a8a5a; --btn-b:#17663f; --good:#16a34a; --good-soft:#e6f6ec; --good-ink:#11743a; --viz-wash:rgba(31,122,77,.10); --s3:#1baf7a; --ovb-good:#13803d; --ovb-wash:rgba(31,122,77,.07); --wx-a:#f0fdf7; --wx-b:#e3f8ee; --wx-c:#d4f3ec; --wx-g1:rgba(16,185,129,.20); --wx-g2:rgba(20,184,166,.16); --wx-ink:#04261c; --wx-ink-2:#3d6657; --wx-ink-3:#14453a; --wx-line:rgba(6,95,70,.11); --wx-hover:rgba(6,95,70,.05); --wx-press:rgba(6,95,70,.09); --wx-up:#047857; --wx-shadow:0 1px 2px rgba(6,78,59,.06),0 22px 44px -26px rgba(6,95,70,.38),inset 0 1px 0 rgba(255,255,255,.9); --hero-a:#062317; --hero-b:#0f5133; --hero-c:#1f7a4d; --hero-glow-1:rgba(74,190,130,.38); --hero-glow-2:rgba(45,212,191,.22); --card-a:#062317; --card-b:#0f5133; --card-ink:#ffffff;}
+@media (prefers-color-scheme: dark){html:not(.v1):not([data-theme="light"]) #v-wealth{--accent:#55b085; --accent-ink:#03160c; --accent-soft:rgba(85,176,133,.15); --accent-line:rgba(85,176,133,.45); --margin:#55b085; --btn-a:#2f8f5d; --btn-b:#1d6e46; --good:#2fbf6a; --good-soft:rgba(47,191,106,.14); --good-ink:#5fe39a; --viz-wash:rgba(85,176,133,.16); --s3:#199e70; --ovb-good:#4fc883; --ovb-wash:transparent; --wx-ink:#fff; --wx-ink-2:rgba(255,255,255,.72); --wx-ink-3:rgba(255,255,255,.88); --wx-line:rgba(255,255,255,.11); --wx-hover:rgba(255,255,255,.07); --wx-press:rgba(255,255,255,.12); --wx-a:#022c22; --wx-b:#065f46; --wx-c:#0f766e; --wx-g1:rgba(110,231,183,.34); --wx-g2:rgba(45,212,191,.28); --wx-up:#a7f3d0; --wx-shadow:0 26px 50px -26px rgba(6,95,70,.7),inset 0 1px 0 rgba(255,255,255,.14); --hero-a:#04140c; --hero-b:#0d4029; --hero-c:#1d6e45; --hero-glow-1:rgba(74,190,130,.28); --hero-glow-2:rgba(45,212,191,.16); --card-a:#0e3a26; --card-b:#062014; --card-ink:#ecf6f0;}}
+html:not(.v1)[data-theme="dark"] #v-wealth{--accent:#55b085; --accent-ink:#03160c; --accent-soft:rgba(85,176,133,.15); --accent-line:rgba(85,176,133,.45); --margin:#55b085; --btn-a:#2f8f5d; --btn-b:#1d6e46; --good:#2fbf6a; --good-soft:rgba(47,191,106,.14); --good-ink:#5fe39a; --viz-wash:rgba(85,176,133,.16); --s3:#199e70; --ovb-good:#4fc883; --ovb-wash:transparent; --wx-ink:#fff; --wx-ink-2:rgba(255,255,255,.72); --wx-ink-3:rgba(255,255,255,.88); --wx-line:rgba(255,255,255,.11); --wx-hover:rgba(255,255,255,.07); --wx-press:rgba(255,255,255,.12); --wx-a:#022c22; --wx-b:#065f46; --wx-c:#0f766e; --wx-g1:rgba(110,231,183,.34); --wx-g2:rgba(45,212,191,.28); --wx-up:#a7f3d0; --wx-shadow:0 26px 50px -26px rgba(6,95,70,.7),inset 0 1px 0 rgba(255,255,255,.14); --hero-a:#04140c; --hero-b:#0d4029; --hero-c:#1d6e45; --hero-glow-1:rgba(74,190,130,.28); --hero-glow-2:rgba(45,212,191,.16); --card-a:#0e3a26; --card-b:#062014; --card-ink:#ecf6f0;}
+/* The live app (/budget/, class v1 on <html>) keeps its original royal-blue look; New Budget is deep blue (16 Dec 2026). */
 html.v1{--accent:#2563eb;--accent-soft:rgba(37,99,235,.10);--accent-line:rgba(37,99,235,.35);--margin:#2563eb;--btn-a:#3b76ff;--btn-b:#1f54e0;--viz-wash:rgba(37,99,235,.10);--ovb-wash:rgba(37,99,235,.07);--hero-a:#0a1a4a;--hero-b:#1c3da8;--hero-c:#2563eb;--hero-glow-1:rgba(56,189,248,.38);--aura-1:rgba(37,99,235,.11);--aura-2:rgba(14,165,233,.10);--card-a:#0a1a4a;--card-b:#1c3da8;--fab-grad:radial-gradient(120% 90% at 30% 12%,rgba(255,255,255,.32),rgba(255,255,255,0) 55%),linear-gradient(155deg,color-mix(in srgb,var(--btn-a) 80%,#9cc0ff),var(--btn-b))}
 @media (prefers-color-scheme: dark){html.v1:not([data-theme="light"]){--accent:#7aa2ff;--accent-ink:#05112b;--accent-soft:rgba(122,162,255,.15);--accent-line:rgba(122,162,255,.45);--margin:#7aa2ff;--btn-a:#4a7fff;--btn-b:#2a58e6;--viz-wash:rgba(122,162,255,.16);--hero-a:#081233;--hero-b:#16348f;--hero-c:#2a5ff0;--hero-glow-1:rgba(56,189,248,.28);--aura-1:rgba(42,95,240,.20);--aura-2:rgba(14,165,233,.12);--card-a:#122a6e;--card-b:#0b1a45;--card-ink:#eef3ff;}}
 html.v1[data-theme="dark"]{--accent:#7aa2ff;--accent-ink:#05112b;--accent-soft:rgba(122,162,255,.15);--accent-line:rgba(122,162,255,.45);--margin:#7aa2ff;--btn-a:#4a7fff;--btn-b:#2a58e6;--viz-wash:rgba(122,162,255,.16);--hero-a:#081233;--hero-b:#16348f;--hero-c:#2a5ff0;--hero-glow-1:rgba(56,189,248,.28);--aura-1:rgba(42,95,240,.20);--aura-2:rgba(14,165,233,.12);--card-a:#122a6e;--card-b:#0b1a45;--card-ink:#eef3ff;}
@@ -206,7 +211,7 @@ img{max-width:100%}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:40;padding-top:env(safe-area-inset-top,0px);background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--glass-edge);transition:transform .38s var(--ease),opacity .25s ease;will-change:transform}
 .tb-in{height:var(--tbh);display:flex;align-items:center;gap:6px;padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
 .logo{display:flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--ink);text-decoration:none;border-radius:12px}
-.logo-mark{width:34px;height:34px;display:block;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(24,100,64,.35))}
+.logo-mark{width:34px;height:34px;display:block;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(12,45,87,.35))}
 .logo-word{display:none;font-family:var(--f-brand);font-weight:800;font-stretch:84%;font-size:calc(22px*var(--fs,1));letter-spacing:-.01em;line-height:1}
 .logo-word b{color:var(--accent);font-weight:800}
 .cyc{display:flex;align-items:center;gap:0;min-width:0;flex:1 1 auto;justify-content:center}
@@ -240,7 +245,7 @@ img{max-width:100%}
 .textb span{font-weight:800;font-size:19px;line-height:1;letter-spacing:-.02em}.textb small{font-size:14px;font-weight:700}
 #addTop{display:none}
 .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
-.prog i{display:block;height:100%;width:0;border-radius:0 2px 2px 0;background:linear-gradient(90deg,var(--accent),#5cc493);transition:width .8s var(--ease)}
+.prog i{display:block;height:100%;width:0;border-radius:0 2px 2px 0;background:linear-gradient(90deg,var(--accent),#4fb3d9);transition:width .8s var(--ease)}
 /* phone: floating bottom bar with the four main screens + More */
 .navbar{position:fixed;z-index:40;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));height:var(--nbh);max-width:620px;margin:0 auto;
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;padding:0 4px;border-radius:26px;background:var(--glass-2);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
@@ -258,7 +263,7 @@ img{max-width:100%}
 /* the add button */
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nbh) + 22px + env(safe-area-inset-bottom,0px));z-index:39;width:60px;height:60px;border-radius:22px;border:0;display:grid;place-items:center;cursor:pointer;
   color:#fff;background:var(--fab-grad);box-shadow:var(--fab-shadow);transition:transform .25s var(--spring),box-shadow .25s,opacity .25s}
-:root{--fab-grad:radial-gradient(120% 90% at 30% 12%,rgba(255,255,255,.32),rgba(255,255,255,0) 55%),linear-gradient(155deg,color-mix(in srgb,var(--btn-a) 80%,#a8dcc0),var(--btn-b));
+:root{--fab-grad:radial-gradient(120% 90% at 30% 12%,rgba(255,255,255,.32),rgba(255,255,255,0) 55%),linear-gradient(155deg,color-mix(in srgb,var(--btn-a) 80%,#a9cdec),var(--btn-b));
   --fab-shadow:0 14px 28px -12px color-mix(in srgb,var(--btn-b) 72%,transparent),0 2px 6px -2px color-mix(in srgb,var(--btn-b) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
 .fab .ic{width:28px;height:28px;stroke-width:2.4}
 /* Contacts, beside the add button: the same soft shape in frosted glass, so + stays the main action */
@@ -417,7 +422,7 @@ textarea{resize:vertical}
 .kpi.head .val{font-size:calc(30px*var(--fs,1));font-weight:700;letter-spacing:-.028em;line-height:1.1}
 .kpi.head .sub{font-size:calc(13.5px*var(--fs,1))}
 /* Overview banner (.ovb), Nov 2026: a compact, discreet panel. Six figures in one size, a label over each, no sentences.
-   Colour carries the meaning: green = money in hand (left, saved), amber = running fast, red = over budget or in the minus.
+   Colour carries the meaning: peacock blue ("good", green until 16 Dec 2026) = money in hand (left, saved), amber = running fast, red = over budget or in the minus.
    Small type on purpose: the figures should not be readable from across the room. A hairline edge, a top highlight and a
    soft two-layer shadow give it a slight lift off the page. */
 .ovb{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;padding:12px 14px 0;border-radius:18px;color:var(--ovb-ink);
@@ -449,8 +454,8 @@ textarea{resize:vertical}
 }
 .hbar{position:relative;display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.18);margin:8px 0 4px}
 .hbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#fff;transition:width .9s var(--ease)}
-.hbar i.good{background:linear-gradient(90deg,#86efac,#4ade80)}.hbar i.warn{background:linear-gradient(90deg,#fde68a,#fbbf24)}.hbar i.bad{background:linear-gradient(90deg,#fda4af,#fb7185)}
-.hbar .pace{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,35,23,.45)}
+.hbar i.good{background:linear-gradient(90deg,#9ee0f5,#45c3e6)}.hbar i.warn{background:linear-gradient(90deg,#fde68a,#fbbf24)}.hbar i.bad{background:linear-gradient(90deg,#fda4af,#fb7185)}
+.hbar .pace{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,22,41,.45)}
 @media (hover:hover){.kpi[data-act="why"]:hover{background:rgba(255,255,255,.15)}.kpi.head[data-act="why"]:hover{background:rgba(255,255,255,.06)}}
 .kpi[data-act="why"]:active{transform:scale(.98)}
 
@@ -501,7 +506,7 @@ textarea{resize:vertical}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,152px),1fr));gap:10px;padding:12px}
 .cck+.wgrid,.ccbar+.wgrid{padding-top:14px}
 @media (min-width:700px){.wgrid{grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:14px;padding:16px}}
-.wc{--ca:#0f5133;--cb:#1f7a4d;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:152px;padding:13px 14px 15px;border:0;border-radius:18px;
+.wc{--ca:#0f335f;--cb:#1d4f8c;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:152px;padding:13px 14px 15px;border:0;border-radius:18px;
   color:#fff;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
   background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.30),transparent 52%),radial-gradient(100% 85% at 0% 100%,rgba(0,0,0,.30),transparent 62%),linear-gradient(140deg,var(--ca),var(--cb));
   box-shadow:0 16px 28px -16px color-mix(in srgb,var(--ca) 75%,#000),0 2px 6px -2px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.24);
@@ -536,7 +541,7 @@ textarea{resize:vertical}
 .wc.t-bad .wc-pill i{background:#fff;animation:wcPulse 1.4s ease-in-out infinite}
 .wc.t-bad{box-shadow:0 0 0 2px #ff6b6b,0 16px 30px -14px rgba(229,72,77,.75),inset 0 1px 0 rgba(255,255,255,.24)}
 .wc.t-warn .wc-pill{background:#ffc94d;color:#3d2a00;box-shadow:none}.wc.t-warn .wc-pill i{background:#8a5a00}
-.wc.t-good .wc-pill i{background:#5ee08f}.wc.t-next .wc-pill i{background:#9cc8ff}
+.wc.t-good .wc-pill i{background:#67d3f0}.wc.t-next .wc-pill i{background:#9cc8ff}
 .wc.t-none{filter:saturate(.75)}
 @keyframes wcPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}
 @keyframes wcIn{from{opacity:0;transform:translateY(18px) scale(.94) rotate(-1.2deg)}to{opacity:1;transform:none}}
@@ -837,7 +842,7 @@ details.ct-hist[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
 .adjsign{grid-column:1/-1;justify-self:start;align-self:end}
 .adjrow .amt.neg{color:var(--bad-ink)}
 /* ---------- Setup (stpBuild): neutral surfaces, one accent, one signature moment ----------
-   Semantic tokens, all built from the app's themed roles, so day and night both follow. The accent (green) only marks
+   Semantic tokens, all built from the app's themed roles, so day and night both follow. The accent (deep blue) only marks
    state: the section you are in, an open section, focus. Everything at rest is neutral. Depth = luminance (an open
    section steps up to --raise), blur on the floating rail, and a 1px edge light on top of every surface. */
 #v-setup{--s-surface:var(--sheet);--s-surface-up:var(--raise);--s-line:var(--rule);--s-edge:var(--glass-line);
@@ -1189,7 +1194,7 @@ html.kb .calcb{height:38px}
 .mtile.on{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
 .mt-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,var(--btn-a),var(--btn-b));box-shadow:0 8px 16px -8px color-mix(in srgb,var(--btn-b) 80%,transparent)}
 .mt-ic .ic{width:22px;height:22px}
-.mt-ic.c6{background:linear-gradient(150deg,#34d399,#0f9b72)}.mt-ic.c2{background:linear-gradient(150deg,#22c1ee,#0e7fbf)}.mt-ic.c3{background:linear-gradient(150deg,#a78bfa,#7c4ddb)}.mt-ic.c4{background:linear-gradient(150deg,#94a3b8,#52607a)}.mt-ic.c5{background:linear-gradient(150deg,#34d399,#0f8a68)}.mt-ic.c6{background:linear-gradient(150deg,#ff9a5a,#e0431f)}.mt-ic.c7{background:linear-gradient(150deg,#fbbf24,#c27806)}
+.mt-ic.c2{background:linear-gradient(150deg,#22c1ee,#0e7fbf)}.mt-ic.c3{background:linear-gradient(150deg,#a78bfa,#7c4ddb)}.mt-ic.c4{background:linear-gradient(150deg,#94a3b8,#52607a)}.mt-ic.c5{background:linear-gradient(150deg,#8fb0d6,#3d5f8f)}.mt-ic.c6{background:linear-gradient(150deg,#ff9a5a,#e0431f)}.mt-ic.c7{background:linear-gradient(150deg,#fbbf24,#c27806)}
 .mtile b{font-size:calc(16px*var(--fs,1));font-weight:700}
 .mtile small{font-size:calc(13px*var(--fs,1));color:var(--ink-3);line-height:1.35}
 .more-set{display:flex;flex-direction:column;border-radius:20px;background:var(--sheet-2);box-shadow:inset 0 0 0 1px var(--rule);overflow:hidden}
@@ -1481,7 +1486,7 @@ html.kb .sheet.note.writing:not(.showmeta) .nact,.sheet.note.writing.tight:not(.
 .vv2{font-size:calc(17px*var(--fs,1));font-weight:700;overflow-wrap:break-word;-webkit-user-select:text;user-select:text;cursor:text;letter-spacing:.02em}
 .vv2.mono{font-family:ui-monospace,"Roboto Mono",SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
 .vcp2{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:9px;border:0;background:rgba(255,255,255,.18);color:inherit;display:grid;place-items:center;cursor:pointer}
-.vcp2 svg{width:15px;height:15px}.vcp2.done{background:#fff;color:#16a34a}
+.vcp2 svg{width:15px;height:15px}.vcp2.done{background:#fff;color:#0a86a8}
 .vonc-act{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;font-size:calc(12.5px*var(--fs,1));opacity:.85}
 .vedit{border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:inherit;border-radius:10px;padding:6px 12px;font-weight:700;font-size:calc(13.5px*var(--fs,1));cursor:pointer}
 .vba{position:relative;display:flex;flex-direction:column;gap:0;padding:16px;border-radius:20px;background:var(--sheet);border:1px solid var(--rule);box-shadow:var(--shade);cursor:pointer;overflow:hidden}
@@ -1833,7 +1838,7 @@ html.tb-hide:not(.kb) .topbar{transform:translateY(-100%)}
    type; quiet chips; hairline-separated rows with each bank's wordmark in its own soft hue. No nested boxes. */
 .ovx{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:18px 18px 8px;border:1px solid var(--rule);box-shadow:var(--shade);
   background:radial-gradient(130% 90% at 100% 0%,color-mix(in srgb,var(--wash) 10%,transparent),transparent 62%),radial-gradient(90% 70% at 0% 100%,color-mix(in srgb,var(--wash2) 6%,transparent),transparent 60%),var(--sheet)}
-.ovx-banks{--wash:#2f8f5d;--wash2:#14b8a6}
+.ovx-banks{--wash:#2a63a6;--wash2:#0aa3c2}
 .ovx-cards{--wash:#8b5cf6;--wash2:#ec4899}.ovx-cards.tone-bad{--wash:#ef4444;--wash2:#f97316}.ovx-cards.tone-warn{--wash:#f59e0b;--wash2:#f97316}
 .ovx-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}
 .ovx-lbl{font-size:calc(12px*var(--fs,1));font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
@@ -1945,7 +1950,7 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
   --oh-a:#0f172a;--oh-b:#312e81;--oh-ink:#fff;--oh-muted:#e0e3f8;
   --oh-panel:rgba(0,0,0,.12);--oh-control:#312e81;--oh-line:rgba(255,255,255,.19);
   --oh-highlight:rgba(255,255,255,.10);--oh-shadow:0 2px 6px rgba(15,23,42,.13),0 12px 25px -17px rgba(15,23,42,.45);
-  --oh-positive:#d0f5dc;--oh-warning:#ffe4b0;--oh-negative:#ffd7dd;--oh-accent:#e0e7ff;
+  --oh-positive:#cdeaf7;--oh-warning:#ffe4b0;--oh-negative:#ffd7dd;--oh-accent:#e0e7ff;
 }
 .ovb,.ovw{
   border-radius:22px;padding:14px 14px 12px;color:var(--oh-ink);
@@ -2024,7 +2029,6 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .bc-n{grid-area:n;display:flex;align-items:center;gap:9px;min-width:0;font-size:calc(14.5px*var(--fs,1));font-weight:600;color:var(--ink-2)}
 .bc-n .eav{width:26px;height:26px;border-radius:9px}.bc-n .eav .ic{width:15px;height:15px}
 .bc-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
-.bc-nm small{margin-left:6px;font-size:calc(11.5px*var(--fs,1));font-weight:650;color:var(--pur-ink)}
 .bc-v{grid-area:v;display:flex;align-items:baseline;justify-content:flex-end;gap:6px;min-width:0;white-space:nowrap}
 .bc-v b{font-family:var(--f-display);font-weight:700;font-size:calc(15px*var(--fs,1));letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
 .bc-v b.bad{color:var(--bad-ink)}
@@ -2049,7 +2053,7 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 .bc-oi{cursor:pointer;font-weight:550;border-radius:6px}.bc-oi b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (hover:hover){.bc-oi:hover{color:var(--ink)}}
 /* Cash in hand: its own small card under the chart; tapping opens every cash movement (whyCash) */
-.cashc{display:flex;align-items:center;gap:11px;padding:11px 12px 11px 14px;border-radius:20px;cursor:pointer;-webkit-tap-highlight-color:transparent;--wash:var(--accent);--wash2:#14b8a6;transition:transform .2s var(--spring),box-shadow .25s}
+.cashc{display:flex;align-items:center;gap:11px;padding:11px 12px 11px 14px;border-radius:20px;cursor:pointer;-webkit-tap-highlight-color:transparent;--wash:var(--accent);--wash2:#0aa3c2;transition:transform .2s var(--spring),box-shadow .25s}
 .cashc:active{transform:scale(.985)}
 @media (hover:hover){.cashc:hover{box-shadow:var(--shade-2)}}
 .cashc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -2073,7 +2077,7 @@ body[data-view="overview"] .ovnfab .nf-spark{animation:nfSpark .9s ease 1.05s bo
 @media (prefers-reduced-motion:reduce){.ovsec::details-content,.ovsec-cv,.ovsec-v{transition:none!important}}
 @media (min-width:1024px){.ov-wx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px;align-items:start}}
 /* the net card: the answer large, the bar that shows where the bank money goes, the sum as three quiet cells */
-.ovx-net{--wash:#10b981;--wash2:#14b8a6;padding-bottom:0}
+.ovx-net{--wash:#1d6fb8;--wash2:#0aa3c2;padding-bottom:0}
 .ovx-net.neg{--wash:#ef4444;--wash2:#f97316}.ovx-net.neg .ovx-total{color:var(--bad-ink)}
 .ovx-tag{font-size:calc(12px*var(--fs,1));font-weight:650;color:var(--ink-2);background:var(--fill-2);padding:3px 10px;border-radius:99px;white-space:nowrap}
 .ovx-lede{margin-top:6px;font-size:calc(13.5px*var(--fs,1));color:var(--ink-3);line-height:1.45}
@@ -2223,12 +2227,12 @@ body[data-view="contacts"] main{padding:0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #v-entries{
   --entries-bg:#101114; --entries-surface:#181A1F; --entries-subtle:#3a3d47;
   --entries-text:#E8E9EC; --entries-text-2:#b8bcc5; --entries-text-3:#9297A2;
-  --entries-accent:#9aa3d4; --entries-accent-soft:rgba(154,163,212,.13); --entries-pos:#34C759;
+  --entries-accent:#9aa3d4; --entries-accent-soft:rgba(154,163,212,.13); --entries-pos:#4cb8e6;
 }
 :root[data-theme="dark"] #v-entries{
   --entries-bg:#101114; --entries-surface:#181A1F; --entries-subtle:#3a3d47;
   --entries-text:#E8E9EC; --entries-text-2:#b8bcc5; --entries-text-3:#9297A2;
-  --entries-accent:#9aa3d4; --entries-accent-soft:rgba(154,163,212,.13); --entries-pos:#34C759;
+  --entries-accent:#9aa3d4; --entries-accent-soft:rgba(154,163,212,.13); --entries-pos:#4cb8e6;
 }}
 /* Entries: controls. 1px subtle borders, one radius, shorter, no shadow; long option text ellipsises instead of clipping */
 #v-entries .filters{gap:8px;margin-bottom:16px}
@@ -2260,7 +2264,7 @@ body[data-view="contacts"] main{padding:0}
 :root[data-theme="dark"] #v-entries .erow .t2{color:var(--entries-text-3)}
 :root:not([data-theme="light"]) #v-entries .erow .amt{color:var(--entries-text)}
 :root[data-theme="dark"] #v-entries .erow .amt{color:var(--entries-text)}}
-#v-entries .erow .amt.inc{color:#34C759}
+#v-entries .erow .amt.inc{color:#0a7fa3}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #v-entries .erow .amt.inc{color:var(--entries-pos)}
 :root[data-theme="dark"] #v-entries .erow .amt.inc{color:var(--entries-pos)}}
 #v-entries .erow .amt.trf{color:#8d96a8}
@@ -2388,7 +2392,7 @@ body[data-view="overview"]{--aura-1:rgba(79,70,229,.055);--aura-2:rgba(49,46,129
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs><linearGradient id="lgMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#228054"/><stop offset="1" stop-color="#093421"/></linearGradient><linearGradient id="lgMarkV1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8fff"/><stop offset="1" stop-color="#1a3cad"/></linearGradient></defs>
+  <defs><linearGradient id="lgMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16467e"/><stop offset=".55" stop-color="#0c2d57"/><stop offset="1" stop-color="#061a35"/></linearGradient><linearGradient id="lgMarkV1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8fff"/><stop offset="1" stop-color="#1a3cad"/></linearGradient></defs>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></symbol>
   <symbol id="i-entries" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17.5l-2.6-1.6-2.6 1.6-2.3-1.6-2.3 1.6-2.6-1.6-.6.4z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></symbol>
   <symbol id="i-wealth" viewBox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 1 1 11 3.5V13z"/><path d="M14.5 3.7a8.5 8.5 0 0 1 5.8 5.8h-5.8z"/></symbol>
@@ -2454,7 +2458,7 @@ body[data-view="overview"]{--aura-1:rgba(79,70,229,.055);--aura-2:rgba(49,46,129
 <div class="shell" id="shell">
 <header class="topbar" id="topbar">
   <div class="tb-in">
-    <a class="logo" href="#overview" aria-label="Budget app, go to Overview"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="lm-new"><rect width="32" height="32" rx="9.5" fill="url(#lgMark)"/><path d="M16 11.2C14.2 11.4 10.6 10.2 9.6 6.6C12.8 6.4 15.6 8 16 11.2Z" fill="#fff"/><path d="M16 9.6C16.2 6.4 18.8 3.9 22.6 4C22.4 7.6 19.6 9.8 16 9.6Z" fill="#fff"/><rect x="15.05" y="8.6" width="1.9" height="5" rx=".95" fill="#fff"/><circle cx="16" cy="20.4" r="7.3" fill="#fff"/><circle cx="16" cy="20.4" r="4.5" fill="none" stroke="#186440" stroke-width="1"/></g><g class="lm-v1"><rect width="32" height="32" rx="9.5" fill="url(#lgMarkV1)"/><path d="M8.5 21.5l5-5 3.5 3 6.5-7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23.5" cy="12" r="1.9" fill="#fff"/></g></svg><span class="logo-word"><span class="lw-new">New <b>Budget</b></span><span class="lw-v1">Budget <b>Tracker</b></span></span></a>
+    <a class="logo" href="#overview" aria-label="Budget app, go to Overview"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="lm-new"><rect width="32" height="32" rx="9.5" fill="url(#lgMark)"/><path d="M16.61 9.03A7 7 0 0 1 16.61 22.97" fill="none" stroke="#fff" stroke-width="3.9"/><path d="M15.39 22.97A7 7 0 0 1 9.05 15.15" fill="none" stroke="#8fc3ec" stroke-width="3.9"/><path d="M9.31 13.95A7 7 0 0 1 15.39 9.03" fill="none" stroke="#2ec4e6" stroke-width="3.9"/></g><g class="lm-v1"><rect width="32" height="32" rx="9.5" fill="url(#lgMarkV1)"/><path d="M8.5 21.5l5-5 3.5 3 6.5-7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23.5" cy="12" r="1.9" fill="#fff"/></g></svg><span class="logo-word"><span class="lw-new">New <b>Budget</b></span><span class="lw-v1">Budget <b>Tracker</b></span></span></a>
     <div class="cyc" id="cycBar">
       <button class="cyc-arrow" id="cycPrev" data-act="cyc-prev" type="button" aria-label="Previous cycle"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
       <label class="cyc-pick"><span class="cyc-lbl"><span id="cycLabel"></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span><select id="cycPick" aria-label="Choose cycle"></select><span class="cyc-sub"><span id="cycRange"></span><span class="cyc-sep"> · </span><span id="cycDay"></span></span></label>
@@ -3741,9 +3745,10 @@ function budgetChartHtml(X, T, key) {
   const rows = M.rows.length ? `<div class="bc-rows${paceOn ? ' paced' : ''}">${M.rows.map(row).join('')}</div>` : '';
   let disc = '';
   if (M.disc) { const {D, st, r} = M.disc, left = D.left;
-    disc = `<div class="bc-row bc-disc"${whyAttr('disc-year')}><span class="bc-n"><span class="eav pur" aria-hidden="true"><svg class="ic"><use href="#c-spark"/></svg></span><span class="bc-nm">Discretionary<small>this year</small></span></span>`
+    // Owner, 16 Dec 2026: the row reads like every other budget (icon, name, amount, one word); no extra labels.
+    disc = `<div class="bc-row bc-disc"${whyAttr('disc-year')}><span class="bc-n">${catIco(X.cm[discIds()[0]] || {name: 'Discretionary', unplanned: true})}<span class="bc-nm">Discretionary</span></span>`
       + bar(r, st || 'pur', `Discretionary ${D.year}: ${rs(D.spent)}${D.budget != null ? ' of ' + rs(D.budget) + ' for the year' : ', no yearly budget yet'}`, D.budget > 0 && M.disc.f > 0 && M.disc.f < 1 ? M.disc.f : null)
-      + (D.budget == null ? `<span class="bc-v"><b class="num">${rs(D.spent)}</b><small>spent · no yearly budget</small></span>` : val(Math.abs(left), st, r, false)) + '</div>'; }
+      + (D.budget == null ? `<span class="bc-v"><b class="num">${rs(D.spent)}</b><small>spent</small></span>` : val(Math.abs(left), st, r, false)) + '</div>'; }
   const outLine = M.out.length ? `<div class="bc-out"><span class="bc-ol">${sdot('pur')}No budget</span>${M.out.map(o => `<span class="bc-oi"${whyAttr(o.k)}>${esc(o.name)} <b class="num">${rs(o.v)}</b></span>`).join('')}</div>` : '';
   // Folded, the line says what matters most; open, the bars say it (owner: no summary line inside the card).
   const meta = M.n.bad ? [M.n.bad + ' over', 'bad'] : M.n.warn ? [M.n.warn + ' running fast', 'warn'] : M.rows.length ? ['On track', 'good'] : ['', ''];
@@ -3975,11 +3980,14 @@ function wealthAlloc(X) {
   const list = Object.entries(alloc).sort((a, b) => b[1] - a[1]);
   return {list, sum: list.reduce((s, [, x]) => s + x, 0), date};
 }
+// Trend is outside Wealth, so its kind colours have no green (owner, 16 Dec 2026); Wealth keeps WK as it is.
+const ALLOC_BLUE = {Retirement: '#0e7490', Equity: '#06b6d4', ETF: '#7dd3fc'};
+const allocCol = k => ALLOC_BLUE[k] || wkOf(k)[2];
 function allocCardHtml(X) {
   const {list, sum, date} = wealthAlloc(X); if (!(sum > 0)) return '';
   return `<section class="card t-alloc"><div class="sec-h"><h2>Where it sits</h2><span class="num">${rs(sum)}</span><span class="hint t-alloc-d">Today${date ? `, from balances last recorded ${esc(fmtDM(date))}` : ''}</span></div>
-    <div class="wx-bar" role="img" aria-label="${esc(list.map(([k, x]) => wkOf(k)[0] + ' ' + wxPct(x, sum) + '%').join(', '))}">${list.map(([k, x], i) => `<i style="--kc:${wkOf(k)[2]};flex:${x};--i:${i}"></i>`).join('')}</div>
-    <div class="wx-legend">${list.map(([k, x]) => `<span><i style="--kc:${wkOf(k)[2]}"></i>${esc(wkOf(k)[0])}<b>${esc(wxPctTxt(x, sum))}</b></span>`).join('')}</div></section>`;
+    <div class="wx-bar" role="img" aria-label="${esc(list.map(([k, x]) => wkOf(k)[0] + ' ' + wxPct(x, sum) + '%').join(', '))}">${list.map(([k, x], i) => `<i style="--kc:${allocCol(k)};flex:${x};--i:${i}"></i>`).join('')}</div>
+    <div class="wx-legend">${list.map(([k, x]) => `<span><i style="--kc:${allocCol(k)}"></i>${esc(wkOf(k)[0])}<b>${esc(wxPctTxt(x, sum))}</b></span>`).join('')}</div></section>`;
 }
 // Wealth: the credit cards shortcut (Dec 2026). One small tappable card under the Net worth headline that opens Card bills.
 // wxCardSum works out what it says; it follows the Card bills header: Total owed, the bill to pay next, billed / next / later.
@@ -5103,9 +5111,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:12px
   --fill:color-mix(in srgb,var(--ink) 4%,transparent);--fill-2:color-mix(in srgb,var(--ink) 7.5%,transparent);--card:color-mix(in srgb,var(--ink) 2.5%,var(--bg));--code-bg:color-mix(in srgb,var(--ink) 4%,var(--bg));
   --mark:rgba(250,204,21,.42);--mono:"NV Mono","JetBrains Mono","Cascadia Mono","SF Mono",Menlo,Consolas,"Roboto Mono","Noto Sans Mono","DejaVu Sans Mono",monospace;
   --c-note:37 99 235;--c-cyan:8 145 178;--c-tip:22 163 74;--c-important:124 58 237;--c-question:202 138 4;--c-warning:217 119 6;--c-danger:220 38 38;--c-quote:100 116 139;
-  --h-kw:#a626a4;--h-str:#2e7d32;--h-num:#b45309;--h-com:#8a8f98;--h-fn:#1d4ed8;--h-ty:#0e7490;--h-at:#b45309;--h-tag:#c2410c;--h-var:#be123c;--h-add:#15803d;--h-del:#b91c1c}
+  --h-kw:#a626a4;--h-str:#2f6f9f;--h-num:#b45309;--h-com:#8a8f98;--h-fn:#1d4ed8;--h-ty:#0e7490;--h-at:#b45309;--h-tag:#c2410c;--h-var:#be123c;--h-add:#0369a1;--h-del:#b91c1c}
 :root[data-theme="dark"]{--mark:rgba(250,204,21,.3);--c-note:96 165 250;--c-cyan:34 211 238;--c-tip:74 222 128;--c-important:167 139 250;--c-question:250 204 21;--c-warning:251 146 60;--c-danger:248 113 113;--c-quote:148 163 184;
-  --h-kw:#d39bf0;--h-str:#9ad79a;--h-num:#f5b971;--h-com:#7d8592;--h-fn:#8ab4ff;--h-ty:#67d4e8;--h-at:#f5b971;--h-tag:#ff9e7a;--h-var:#ff8fa8;--h-add:#86efac;--h-del:#fca5a5}
+  --h-kw:#d39bf0;--h-str:#9cc7ea;--h-num:#f5b971;--h-com:#7d8592;--h-fn:#8ab4ff;--h-ty:#67d4e8;--h-at:#f5b971;--h-tag:#ff9e7a;--h-var:#ff8fa8;--h-add:#7dd3fc;--h-del:#fca5a5}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 calc(17px*var(--fs))/1.68 var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   font-feature-settings:"cv11","ss03";overflow-wrap:break-word;text-rendering:optimizeLegibility}
 .nv{max-width:780px;margin:0 auto;padding:20px 18px calc(56px + env(safe-area-inset-bottom,0px))}
@@ -5421,24 +5429,24 @@ function nvRuntime(C) {
       timeline: {useMaxWidth: false}, quadrantChart: {useMaxWidth: false}, xyChart: {useMaxWidth: false}, sankey: {useMaxWidth: false}, block: {useMaxWidth: false}, c4: {useMaxWidth: false},
       requirement: {useMaxWidth: false}, architecture: {useMaxWidth: false}, packet: {useMaxWidth: false}, radar: {useMaxWidth: false}, treemap: {useMaxWidth: false}, kanban: {useMaxWidth: false},
       themeVariables: Object.assign({fontFamily: font, fontSize: '15px', background: C.bg}, C.dark
-        ? {primaryColor: '#173226', primaryBorderColor: '#4f9a72', primaryTextColor: '#eef1f7', secondaryColor: '#173229', secondaryBorderColor: '#3f9b78', secondaryTextColor: '#eef1f7',
-          tertiaryColor: '#2f2417', tertiaryBorderColor: '#b98a45', tertiaryTextColor: '#eef1f7', lineColor: '#9aa4b8', textColor: '#e6e9f0', mainBkg: '#173226', nodeBorder: '#4f9a72', clusterBkg: '#151b28', clusterBorder: '#34405a',
-          edgeLabelBackground: '#1a2030', noteBkgColor: '#2f2a17', noteBorderColor: '#a58a3c', noteTextColor: '#f3ead0', actorBkg: '#173226', actorBorder: '#4f9a72', actorTextColor: '#eef1f7', actorLineColor: '#5b6b8c',
-          signalColor: '#c9d1e0', signalTextColor: '#e6e9f0', labelBoxBkgColor: '#173226', labelBoxBorderColor: '#4f9a72', labelTextColor: '#eef1f7', loopTextColor: '#e6e9f0', activationBkgColor: '#2a3a5c', activationBorderColor: '#4f9a72',
-          sequenceNumberColor: '#0f1420', pie1: '#5fbf8a', pie2: '#3fc59a', pie3: '#f2b35b', pie4: '#c78bff', pie5: '#ff8a8a', pie6: '#5fd0e6', pie7: '#e6d35f', pieStrokeColor: '#111318', pieOuterStrokeColor: '#34405a', pieSectionTextColor: '#0f1420', pieTitleTextColor: '#eef1f7', pieLegendTextColor: '#e6e9f0',
-          git0: '#5fbf8a', git1: '#3fc59a', git2: '#f2b35b', git3: '#c78bff', gitBranchLabel0: '#0f1420', gitBranchLabel1: '#0f1420', gitBranchLabel2: '#0f1420', gitBranchLabel3: '#0f1420', commitLabelColor: '#e6e9f0', commitLabelBackground: '#173226',
-          taskBkgColor: '#2a3a5c', taskBorderColor: '#4f9a72', taskTextColor: '#eef1f7', taskTextOutsideColor: '#e6e9f0', activeTaskBkgColor: '#1f4f3d', activeTaskBorderColor: '#3fc59a', doneTaskBkgColor: '#2b2f3a', doneTaskBorderColor: '#5b6475',
+        ? {primaryColor: '#172032', primaryBorderColor: '#4f6a9a', primaryTextColor: '#eef1f7', secondaryColor: '#171f32', secondaryBorderColor: '#3f5d9b', secondaryTextColor: '#eef1f7',
+          tertiaryColor: '#2f2417', tertiaryBorderColor: '#b98a45', tertiaryTextColor: '#eef1f7', lineColor: '#9aa4b8', textColor: '#e6e9f0', mainBkg: '#172032', nodeBorder: '#4f6a9a', clusterBkg: '#151b28', clusterBorder: '#34405a',
+          edgeLabelBackground: '#1a2030', noteBkgColor: '#2f2a17', noteBorderColor: '#a58a3c', noteTextColor: '#f3ead0', actorBkg: '#172032', actorBorder: '#4f6a9a', actorTextColor: '#eef1f7', actorLineColor: '#5b6b8c',
+          signalColor: '#c9d1e0', signalTextColor: '#e6e9f0', labelBoxBkgColor: '#172032', labelBoxBorderColor: '#4f6a9a', labelTextColor: '#eef1f7', loopTextColor: '#e6e9f0', activationBkgColor: '#2a3a5c', activationBorderColor: '#4f6a9a',
+          sequenceNumberColor: '#0f1420', pie1: '#5f82bf', pie2: '#3f68c5', pie3: '#f2b35b', pie4: '#c78bff', pie5: '#ff8a8a', pie6: '#5fd0e6', pie7: '#e6d35f', pieStrokeColor: '#111318', pieOuterStrokeColor: '#34405a', pieSectionTextColor: '#0f1420', pieTitleTextColor: '#eef1f7', pieLegendTextColor: '#e6e9f0',
+          git0: '#5f82bf', git1: '#3f68c5', git2: '#f2b35b', git3: '#c78bff', gitBranchLabel0: '#0f1420', gitBranchLabel1: '#0f1420', gitBranchLabel2: '#0f1420', gitBranchLabel3: '#0f1420', commitLabelColor: '#e6e9f0', commitLabelBackground: '#172032',
+          taskBkgColor: '#2a3a5c', taskBorderColor: '#4f6a9a', taskTextColor: '#eef1f7', taskTextOutsideColor: '#e6e9f0', activeTaskBkgColor: '#1f2e4f', activeTaskBorderColor: '#3f68c5', doneTaskBkgColor: '#2b2f3a', doneTaskBorderColor: '#5b6475',
           critBkgColor: '#5a1f26', critBorderColor: '#ff8a8a', gridColor: '#2c3446', todayLineColor: '#f2b35b', sectionBkgColor: '#151b28', altSectionBkgColor: '#111318', sectionBkgColor2: '#171f2e',
-          xyChart: {backgroundColor: 'transparent', titleColor: '#eef1f7', xAxisLabelColor: '#c9d1e0', xAxisTitleColor: '#c9d1e0', xAxisTickColor: '#5b6b8c', xAxisLineColor: '#5b6b8c', yAxisLabelColor: '#c9d1e0', yAxisTitleColor: '#c9d1e0', yAxisTickColor: '#5b6b8c', yAxisLineColor: '#5b6b8c', plotColorPalette: '#5fbf8a,#f2b35b,#3fc59a,#c78bff,#ff8a8a,#5fd0e6'}}
-        : {primaryColor: '#ecf6f0', primaryBorderColor: '#6fb38f', primaryTextColor: '#14161c', secondaryColor: '#ecfbf3', secondaryBorderColor: '#5fbf91', secondaryTextColor: '#14161c',
-          tertiaryColor: '#fff6e8', tertiaryBorderColor: '#e0ad5f', tertiaryTextColor: '#14161c', lineColor: '#6b7385', textColor: '#1f2430', mainBkg: '#ecf6f0', nodeBorder: '#6fb38f', clusterBkg: '#f7f8fb', clusterBorder: '#d6dbe6',
-          edgeLabelBackground: '#ffffff', noteBkgColor: '#fff8db', noteBorderColor: '#e2c45c', noteTextColor: '#3d3214', actorBkg: '#ecf6f0', actorBorder: '#6fb38f', actorTextColor: '#14161c', actorLineColor: '#a7b4cf',
-          signalColor: '#4b5263', signalTextColor: '#1f2430', labelBoxBkgColor: '#ecf6f0', labelBoxBorderColor: '#6fb38f', labelTextColor: '#14161c', loopTextColor: '#1f2430', activationBkgColor: '#dfe8ff', activationBorderColor: '#6fb38f',
-          sequenceNumberColor: '#ffffff', pie1: '#2f8f5d', pie2: '#22b07d', pie3: '#f0a33a', pie4: '#9b6bff', pie5: '#f06a6a', pie6: '#26b5d0', pie7: '#d6b72a', pieStrokeColor: '#ffffff', pieOuterStrokeColor: '#d6dbe6', pieSectionTextColor: '#ffffff', pieTitleTextColor: '#14161c', pieLegendTextColor: '#1f2430',
-          git0: '#2f8f5d', git1: '#22b07d', git2: '#f0a33a', git3: '#9b6bff', commitLabelColor: '#1f2430', commitLabelBackground: '#ecf6f0',
-          taskBkgColor: '#dfe8ff', taskBorderColor: '#6fb38f', taskTextColor: '#14161c', taskTextOutsideColor: '#1f2430', activeTaskBkgColor: '#d5f5e6', activeTaskBorderColor: '#22b07d', doneTaskBkgColor: '#eceff4', doneTaskBorderColor: '#a3acbd',
+          xyChart: {backgroundColor: 'transparent', titleColor: '#eef1f7', xAxisLabelColor: '#c9d1e0', xAxisTitleColor: '#c9d1e0', xAxisTickColor: '#5b6b8c', xAxisLineColor: '#5b6b8c', yAxisLabelColor: '#c9d1e0', yAxisTitleColor: '#c9d1e0', yAxisTickColor: '#5b6b8c', yAxisLineColor: '#5b6b8c', plotColorPalette: '#5f82bf,#f2b35b,#3f68c5,#c78bff,#ff8a8a,#5fd0e6'}}
+        : {primaryColor: '#ecf0f6', primaryBorderColor: '#6f88b3', primaryTextColor: '#14161c', secondaryColor: '#ecf1fb', secondaryBorderColor: '#5f80bf', secondaryTextColor: '#14161c',
+          tertiaryColor: '#fff6e8', tertiaryBorderColor: '#e0ad5f', tertiaryTextColor: '#14161c', lineColor: '#6b7385', textColor: '#1f2430', mainBkg: '#ecf0f6', nodeBorder: '#6f88b3', clusterBkg: '#f7f8fb', clusterBorder: '#d6dbe6',
+          edgeLabelBackground: '#ffffff', noteBkgColor: '#fff8db', noteBorderColor: '#e2c45c', noteTextColor: '#3d3214', actorBkg: '#ecf0f6', actorBorder: '#6f88b3', actorTextColor: '#14161c', actorLineColor: '#a7b4cf',
+          signalColor: '#4b5263', signalTextColor: '#1f2430', labelBoxBkgColor: '#ecf0f6', labelBoxBorderColor: '#6f88b3', labelTextColor: '#14161c', loopTextColor: '#1f2430', activationBkgColor: '#dfe8ff', activationBorderColor: '#6f88b3',
+          sequenceNumberColor: '#ffffff', pie1: '#2f518f', pie2: '#224fb0', pie3: '#f0a33a', pie4: '#9b6bff', pie5: '#f06a6a', pie6: '#26b5d0', pie7: '#d6b72a', pieStrokeColor: '#ffffff', pieOuterStrokeColor: '#d6dbe6', pieSectionTextColor: '#ffffff', pieTitleTextColor: '#14161c', pieLegendTextColor: '#1f2430',
+          git0: '#2f518f', git1: '#224fb0', git2: '#f0a33a', git3: '#9b6bff', commitLabelColor: '#1f2430', commitLabelBackground: '#ecf0f6',
+          taskBkgColor: '#dfe8ff', taskBorderColor: '#6f88b3', taskTextColor: '#14161c', taskTextOutsideColor: '#1f2430', activeTaskBkgColor: '#d5e0f5', activeTaskBorderColor: '#224fb0', doneTaskBkgColor: '#eceff4', doneTaskBorderColor: '#a3acbd',
           critBkgColor: '#ffe1e1', critBorderColor: '#f06a6a', gridColor: '#e3e7ef', todayLineColor: '#f0a33a', sectionBkgColor: '#f7f8fb', altSectionBkgColor: '#ffffff', sectionBkgColor2: '#f0f3fa',
-          xyChart: {backgroundColor: 'transparent', titleColor: '#14161c', xAxisLabelColor: '#4b5263', xAxisTitleColor: '#4b5263', xAxisTickColor: '#a3acbd', xAxisLineColor: '#a3acbd', yAxisLabelColor: '#4b5263', yAxisTitleColor: '#4b5263', yAxisTickColor: '#a3acbd', yAxisLineColor: '#a3acbd', plotColorPalette: '#2f8f5d,#f0a33a,#22b07d,#9b6bff,#f06a6a,#26b5d0'}})});
+          xyChart: {backgroundColor: 'transparent', titleColor: '#14161c', xAxisLabelColor: '#4b5263', xAxisTitleColor: '#4b5263', xAxisTickColor: '#a3acbd', xAxisLineColor: '#a3acbd', yAxisLabelColor: '#4b5263', yAxisTitleColor: '#4b5263', yAxisTickColor: '#a3acbd', yAxisLineColor: '#a3acbd', plotColorPalette: '#2f518f,#f0a33a,#224fb0,#9b6bff,#f06a6a,#26b5d0'}})});
     try { if (M.registerIconPacks) M.registerIconPacks([{name: 'logos', loader: () => fetch('https://unpkg.com/@iconify-json/logos@1/icons.json').then(r => r.json())}, {name: 'mdi', loader: () => fetch('https://unpkg.com/@iconify-json/mdi@1/icons.json').then(r => r.json())}]); } catch (e) {}
     drawnWith = [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + f.weight).join();
     for (let i = 0; i < ws.length; i++) {
@@ -5478,7 +5486,7 @@ function nvRuntime(C) {
   async function drawDot() {
     const ws = $$('.nv-diagram[data-kind="dot"]'); if (!ws.length) return;
     let viz = null; try { viz = window.Viz && await window.Viz.instance(); } catch (e) {}
-    const ink = C.dark ? '#e6e9f0' : '#1f2430', line = C.dark ? '#9aa4b8' : '#6b7385', fill = C.dark ? '#173226' : '#ecf6f0', edge = C.dark ? '#4f9a72' : '#6fb38f';
+    const ink = C.dark ? '#e6e9f0' : '#1f2430', line = C.dark ? '#9aa4b8' : '#6b7385', fill = C.dark ? '#172032' : '#ecf0f6', edge = C.dark ? '#4f6a9a' : '#6f88b3';
     ws.forEach(w => {
       const st = w.querySelector('.nv-dg-stage');
       if (!viz) { w.classList.add('bad'); if (!w.querySelector('.nv-off')) w.insertAdjacentHTML('beforeend', '<div class="nv-off">Shown as text. Graphs are drawn once the app has been opened with a connection.</div>'); return; }
@@ -5578,7 +5586,7 @@ function nvDoc(body, kind, token, tasks, needs, F) {
   const own = f.g ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${f.g}&display=swap" media="print" onload="this.media='all'">` : '';
   return `<!doctype html><html lang="en-GB" data-theme="${dark ? 'dark' : 'light'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${dark ? 'dark' : 'light'}">
 <base target="_blank">${own}<style>${fonts}</style>
-<style>:root{--fs:${+(t.size * (parseFloat(nvVar('--fsv')) || 1)).toFixed(3)};--font:${f.g ? f.css + ',' : ''}"NV Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--bg:${bg};--ink:${nvVar('--ink') || (dark ? '#eceef3' : '#14161c')};--ink-2:${nvVar('--ink-2') || '#555'};--accent:${nvVar('--accent') || '#1f7a4d'};--good:${nvVar('--good') || '#16a34a'};color-scheme:${dark ? 'dark' : 'light'}}</style>
+<style>:root{--fs:${+(t.size * (parseFloat(nvVar('--fsv')) || 1)).toFixed(3)};--font:${f.g ? f.css + ',' : ''}"NV Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--bg:${bg};--ink:${nvVar('--ink') || (dark ? '#eceef3' : '#14161c')};--ink-2:${nvVar('--ink-2') || '#555'};--accent:${nvVar('--accent') || '#1d4f8c'};--good:${nvVar('--good') || '#0a86a8'};color-scheme:${dark ? 'dark' : 'light'}}</style>
 <style>${NV_CSS}</style></head><body><article class="nv nv-${kind}">${body}</article><script>(${nvRuntime.toString()})(${JSON.stringify(C).replace(/</g, '\\u003c')})<\/script></body></html>`;
 }
 // A whole web page saved as a note: shown exactly as written. Links open outside; "#" links scroll inside.
@@ -5909,8 +5917,9 @@ function discOutSec(T, X, list) {
 // Item 3: one year of Discretionary: the yearly budget, spent so far (by category and by month) and what is left.
 function whyDiscYear(X, year) {
   const D = discYear(X, year), now = todayStr().slice(0, 4), cats = discIds().map(id => X.cm[id]).filter(Boolean);
-  const byC = cats.filter(c => D.byCat[c.id]).map(c => ({label: c.name, v: D.byCat[c.id]}));
-  const byM = Object.keys(D.byMonth).sort().reverse().map(m => ({label: MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4), v: D.byMonth[m]}));
+  // Owner, 16 Dec 2026: each month (and each category) opens its charges, date by date, newest first (whyDiscList).
+  const byC = cats.filter(c => D.byCat[c.id]).map(c => ({label: c.name, v: D.byCat[c.id], k: 'disc-cat:' + D.year + ':' + c.id}));
+  const byM = Object.keys(D.byMonth).sort().reverse().map(m => ({label: MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4), v: D.byMonth[m], k: 'disc-mon:' + m}));
   const secs = [{title: 'Spent so far in ' + D.year, note: D.n ? 'Entries dated in ' + D.year + ' up to today; money back takes off.' : '', lines: (byC.length > 1 ? byC : byM).length ? (byC.length > 1 ? byC : byM) : [{label: 'Nothing spent yet', text: ''}], total: {label: 'Spent so far', v: D.spent}}];
   if (byC.length > 1 && byM.length) secs.push({title: 'By month', plain: true, lines: byM});
   if (D.sched) secs.push({title: 'Scheduled', lines: [{label: 'Dated after today', sub: 'counts once its day comes', v: D.sched}]});
@@ -5919,6 +5928,25 @@ function whyDiscYear(X, year) {
   if (D.year === now && D.budget != null) secs.push({title: 'Taken off liquid money and net worth', lines: [{label: 'Still to spend this year', sub: 'never below 0', v: D.reserve, k: 'w-liq'}]});
   return {title: 'Discretionary ' + D.year, head: D.budget == null ? 'Spent so far' : 'Spent of ' + rs(D.budget), value: rs(D.spent), sections: secs,
     btn: isEntry() ? null : {act: 'disc-set', id: D.year, label: D.budget == null ? 'Set yearly budget' : 'Change yearly budget'}};
+}
+/* One month (or one category in a year) of Discretionary, charge by charge: newest first (same day: the one added
+   last on top). Each line: what it was (note, else tag), then date, tag, how it was paid; tap to edit. Matches
+   discYear: entries dated after today are not in "spent" and get their own section. */
+function discLine(t, X) {
+  const tag = (t.tag || '').trim(), how = t.card ? cardName(t.card) : t.acct === 'cash' ? 'Cash' : (X.am[t.acct] || {}).name || '';
+  const label = t.note || tag || (X.cm[t.cat] || {}).name || 'Discretionary';
+  return {label, sub: [fmtDM(t.date), t.note ? tag : '', how, forText(t), t.refund ? 'money back' : ''].filter(Boolean).join(' · '), v: t.refund ? -t.amount : t.amount, t};
+}
+function discListOf(X, o) {
+  const today = todayStr(), all = X.txns.filter(t => isDisc(t.cat, X.cm) && yearOf(t) === o.year && (!o.month || monthOf(t) === o.month) && (!o.cat || t.cat === o.cat)).sort(byDateDesc);
+  return {done: all.filter(t => t.date <= today), later: all.filter(t => t.date > today)};
+}
+function whyDiscList(X, o) {
+  const L = discListOf(X, o), spent = r2(sum(L.done, t => t.refund ? -t.amount : t.amount)), c = o.cat && X.cm[o.cat];
+  const when = o.month ? MON[+o.month.slice(5) - 1] + ' ' + o.month.slice(0, 4) : o.year;
+  const secs = [{title: 'Charges, newest first', lines: L.done.length ? L.done.map(t => discLine(t, X)) : [{label: 'No charges in ' + when, text: ''}], total: {label: 'Spent', v: spent}}];
+  if (L.later.length) secs.push({title: 'Scheduled', note: 'Dated after today; counts once its day comes.', lines: L.later.map(t => discLine(t, X))});
+  return {title: (c ? c.name : 'Discretionary') + ' · ' + when, head: L.done.length + ' charge' + (L.done.length === 1 ? '' : 's'), value: rs(spent), sections: secs};
 }
 function whyBuild(k) {
   if (!state.config) return null;
@@ -6042,6 +6070,8 @@ function whyBuild(k) {
         {label: 'Budget still to spend', sub: cycleLabel(N.key) + ': left in each budgeted category', v: -N.left, k: 'w-left'}], total: {label: N.net < 0 ? 'Short by' : 'Left', v: N.net}}]};
   }
   if (kind === 'disc-year') return whyDiscYear(X, arg || todayStr().slice(0, 4));
+  if (kind === 'disc-mon' && /^\d{4}-\d{2}$/.test(arg)) return whyDiscList(X, {year: arg.slice(0, 4), month: arg});
+  if (kind === 'disc-cat') { const [y, id] = [arg.slice(0, 4), arg.slice(5)]; if (DISC_YEAR.test(y) && id) return whyDiscList(X, {year: y, cat: id}); return null; }
   if (kind === 'w-acct') return whyAcct(arg, X);
   if (kind === 'w-snap') {
     const run = {}; X.snaps.forEach(s => { if (s.date <= arg) for (const [id, v] of Object.entries(s.values || {})) if (typeof v === 'number') run[id] = owedVal(X.am[id], v); });
@@ -7708,9 +7738,11 @@ const BRAND_C = {hdfc: '#2563eb', icici: '#ea580c', sbi: '#0891b2', axis: '#be18
   yes: '#1d4ed8', idfc: '#9f1239', 'idfc first': '#9f1239', indusind: '#b45309', rbl: '#1e40af', federal: '#ca8a04', au: '#ea580c', dcb: '#0f766e', bob: '#f97316',
   baroda: '#f97316', 'standard chartered': '#0f766e', citi: '#0369a1', onecard: '#475569', 'amazon pay': '#d97706', scapia: '#7c3aed', pnb: '#a16207', canara: '#0ea5e9', union: '#dc2626'};
 const BRAND_MARK = {'AMERICAN EXPRESS': 'AMEX', 'STANDARD CHARTERED': 'SC', 'AMAZON PAY': 'PAY', 'IDFC FIRST': 'IDFC', 'BARODA': 'BOB'};
+// Owner, 16 Dec 2026: no green outside Wealth, so a made-up colour never lands in the greens (75–175°).
+const noGreenHue = h => h >= 75 && h <= 175 ? h + 110 : h;
 function brandOf(name) {
   const {brand, who} = wcSplit(name), k = brand.toLowerCase();
-  const col = BRAND_C[k] || `hsl(${[...String(name)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 360} 50% 46%)`;
+  const col = BRAND_C[k] || `hsl(${noGreenHue([...String(name)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 360)} 50% 46%)`;
   const mark = brand ? (BRAND_MARK[brand] || brand) : String(who || name).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '•';
   return {col, mark};
 }
@@ -7746,7 +7778,7 @@ function ovNet(X) {
 function netStripHtml(X) {
   const N = ovNet(X); if (!N.banks.length) return '';
   const neg = N.any && N.net < 0, hasCards = cardList().length > 0;
-  const segs = N.any && N.bank > 0 ? [[Math.max(0, N.net), '#10b981', 'left'], [Math.max(0, N.cards), '#f43f5e', 'card bills'], [Math.max(0, N.left), '#f59e0b', 'budget left']].filter(x => x[0] > 0.5) : [];
+  const segs = N.any && N.bank > 0 ? [[Math.max(0, N.net), '#0a86a8', 'left'], [Math.max(0, N.cards), '#f43f5e', 'card bills'], [Math.max(0, N.left), '#f59e0b', 'budget left']].filter(x => x[0] > 0.5) : [];
   const sign = v => (v >= 0 ? '−' : '+') + rs(Math.abs(v));
   return ovSec('net', 'ovx-net' + (neg ? ' neg' : ''), 'After bills &amp; budget', N.any ? rs(N.net) : '—', neg ? 'bad' : '', `
     <div class="ovx-top"><div class="ovx-total"${whyAttr('ov-net')}${N.any ? ` data-count="${r2(N.net)}"` : ''}>${N.any ? rs(N.net) : '—'}</div><span class="ovx-tag">${esc(cycleLabel(N.key))}</span></div>
@@ -9263,7 +9295,7 @@ const VBANKS = [[/amazon/i, ['#1b2430', '#3a4a5e']], [/hdfc/i, ['#0b3a7a', '#1d5
   [/axis/i, ['#6e1838', '#a52a5c']], [/hsbc/i, ['#1f1f1f', '#b0122a']], [/stan|standard chartered/i, ['#0b5a3a', '#1c74b8']], [/kotak/i, ['#b0102a', '#0e2a66']],
   [/amex|american express/i, ['#18609e', '#4b98cf']], [/\byes\b/i, ['#0c3b78', '#2a72d0']], [/idfc/i, ['#6d1a28', '#a52838']], [/bob|baroda/i, ['#a63c0d', '#c9601a']],
   [/dcb/i, ['#1b3a6b', '#2d65a8']], [/indusind/i, ['#5a1a1a', '#8c2f1f']], [/rbl/i, ['#14325c', '#2a5d9e']], [/federal/i, ['#0d3b66', '#d4a017']], [/au\b/i, ['#5a2a82', '#e46c2b']]];
-const VFALL = [['#2d3a8c', '#5160c9'], ['#0f5e5a', '#1f9a8f'], ['#5b2a86', '#8c4fc4'], ['#7a3b10', '#b8641c'], ['#1d4e89', '#3d84c6'], ['#3f3f46', '#6b7280']];
+const VFALL = [['#2d3a8c', '#5160c9'], ['#0b4f6c', '#1a7fa3'], ['#5b2a86', '#8c4fc4'], ['#7a3b10', '#b8641c'], ['#1d4e89', '#3d84c6'], ['#3f3f46', '#6b7280']];
 function vTheme(name) { const n = String(name || ''); for (const [re, c] of VBANKS) if (re.test(n)) return c; let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return VFALL[h % VFALL.length]; }
 const vDigits = v => String(v || '').replace(/\D/g, '');
 function vNet(num) { const d = vDigits(num); if (/^3[47]/.test(d)) return 'AMEX'; if (/^4/.test(d)) return 'VISA'; if (/^(5[1-5]|2[2-7])/.test(d)) return 'Mastercard'; if (/^(60|65|81|82|508|353|356)/.test(d)) return 'RuPay'; if (/^3(0|6|8)/.test(d)) return 'Diners'; return ''; }

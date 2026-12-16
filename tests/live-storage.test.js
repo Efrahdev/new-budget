@@ -177,7 +177,7 @@ test('on /budget/ nothing names the test copy: the set-up step is the live one, 
   const man = JSON.parse(X.read('manifest.webmanifest')), was = JSON.parse(OLD('manifest.webmanifest'));
   assert.equal(man.name, 'New Budget'); assert.equal(man.id, was.id, 'same app id: phones update the installed app, no second icon');
   assert.equal(man.start_url, was.start_url); assert.equal(man.scope, was.scope);
-  assert.match(X.read('contacts/index.html'), /--accent:#1f7a4d/);
+  assert.match(X.read('contacts/index.html'), /--accent:#1d4f8c/, 'deep blue since 16 Dec 2026 (owner), green before');
 });
 
 /* 12 Dec 2026: the live address keeps its own name, icon and blue look; New Budget stays green. */

@@ -24,7 +24,7 @@ function nbNames(path) {
 var NB = nbNames(location.pathname);
 function nbMark(doc, title) {
   /* Step 0 (Dec 2026), renamed 11 Dec 2026: on New Budget (the parallel copy) every screen shows the New Budget name,
-     in the tab title and the home-screen name. No ribbon: the green theme and the name tell it apart from the live app.
+     in the tab title and the home-screen name. No ribbon: the deep-blue theme (16 Dec 2026; green before) and the name tell it apart from the live app.
      Never called on /budget/. Keep this function the same in index.html, contacts/index.html and reader/js/boot.js
      (tests/isolation.test.js checks it). */
   if (title) doc.title = title;

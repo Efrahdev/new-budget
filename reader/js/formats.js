@@ -6,7 +6,7 @@ export const KINDS = {
   pdf: {label: 'PDF', ext: 'pdf', mime: 'application/pdf', grad: ['#e5484d', '#9f1d22']},
   html: {label: 'Web page', short: 'HTML', ext: 'html', mime: 'text/html', grad: ['#4f7dff', '#1d3fc4']},
   rich: {label: 'Rich text', short: 'RICH', ext: 'html', mime: 'text/html', grad: ['#8b5cf6', '#5b2bc4']},
-  md: {label: 'Markdown', short: 'MD', ext: 'md', mime: 'text/markdown', grad: ['#14b8a6', '#0b7468']},
+  md: {label: 'Markdown', short: 'MD', ext: 'md', mime: 'text/markdown', grad: ['#143eb8', '#0b2674']},
   txt: {label: 'Plain text', short: 'TXT', ext: 'txt', mime: 'text/plain', grad: ['#7a8496', '#454c5a']},
 };
 

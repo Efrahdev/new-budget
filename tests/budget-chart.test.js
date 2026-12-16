@@ -66,15 +66,15 @@ test('a closed month: no pace line, and budgets under half used say underused', 
   assert.match(h, /left · underused/);
 });
 
-test('Discretionary is the last bar, against its yearly budget, marked this year', () => {
+test('Discretionary is the last bar, against its yearly budget, and reads like every other row (owner, 16 Dec 2026)', () => {
   const {f, Xc} = load({txns: [{id: 'a', date: '2026-05-02', amount: 50000, cat: 'disc'}]});
   const h = f.budgetChartHtml(Xc, T({groc: 3000}), '2026-12');
-  assert.match(h, /class="bc-row bc-disc" data-k="disc-year"/);
-  assert.match(h, /Discretionary<small>this year<\/small>/);
+  assert.match(h, /class="bc-row bc-disc" data-k="disc-year"><span class="bc-n"><i class="ico"><\/i><span class="bc-nm">Discretionary<\/span><\/span>/, 'its own icon and name, nothing else');
+  assert.doesNotMatch(h, /this year|no yearly budget|<small>[^<]*year/, 'no extra labels beside the name or the amount');
   assert.match(h, /₹150000<\/b><small class="">left · 25%/);
   assert.ok(h.indexOf('bc-disc') > h.lastIndexOf('ov-cat:'), 'after every monthly budget');
   const n = load({discHist: [], txns: [{id: 'a', date: '2026-05-02', amount: 50000, cat: 'disc'}]});
-  assert.match(n.f.budgetChartHtml(n.Xc, T({}), '2026-12'), /spent · no yearly budget/);
+  assert.match(n.f.budgetChartHtml(n.Xc, T({}), '2026-12'), /₹50000<\/b><small>spent<\/small>/, 'no yearly budget: just what was spent');
 });
 
 test('closing the Spending card is remembered on the phone', () => {
