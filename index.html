@@ -1062,7 +1062,7 @@ html.kb #entryForm{padding-top:16px}
 #entryForm .gridchips:not([hidden]){display:grid}
 #entryForm .gridchips.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
 #entryForm .chipsep{grid-column:1/-1;margin:2px 0}
-#entryForm #eCatChips .cdisc{grid-column:-2/-1} /* Discretionary: bottom row, right-most column (fillCatChips) */
+#entryForm #eCatChips .chipb{padding:10px 6px;font-size:calc(13.5px*var(--fs,1)*var(--ct-k,1))} /* one size for every category tile, fitted to the longest name (fitCatTiles) */
 #entryForm .chipb{display:block;min-width:0;padding:10px 8px;border-radius:var(--e-r);background:var(--e-s1);box-shadow:var(--e-ring);color:var(--ink);font-size:calc(13.5px*var(--fs,1));font-weight:600;line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--spring)}
 #entryForm .chipb:hover{background:var(--e-s2)}
@@ -8389,20 +8389,68 @@ function setCat(id, fromText) {
 }
 // Quick-pick buttons: the pinned ones first (config.chips, in that order), then the other spending
 // categories in Setup order, then income and transfers. A category's short label (c.short) is used if set.
-/* Discretionary is always the LAST tile, in the bottom row's right-most column, next to the thumb (owner, Dec 2026).
-   It comes last in the page order too, after income and transfers, and its class .cdisc pins it to the grid's last
-   column (CSS grid-column:-2/-1), so it stays bottom right with 3 or 4 columns and any number of categories: when the
-   last row is short it sits at that row's right end, when the last row is full it starts a row of its own on the right.
-   With more than one unplanned category, only the last one is pinned; the others sit just before it. */
-function fillCatChips() {
-  const cats = state.config.categories, dids = discIds();
-  const chip = (c, cls) => `<button type="button" class="chipb${cls ? ' ' + cls : ''}" data-act="e-chip" data-id="${esc(c.id)}" aria-pressed="false" title="${esc(c.name)}">${esc(c.short || c.name)}</button>`;
-  const pins = (state.config.chips || []).map(id => cats.find(c => c.id === id && c.type === 'Expense')).filter(Boolean);
-  const spend = pins.concat(cats.filter(c => c.type === 'Expense' && !pins.includes(c))).filter(c => !dids.includes(c.id)), rest = cats.filter(c => c.type !== 'Expense' && c.role !== 'cardadj');
-  const disc = dids.map(id => cats.find(c => c.id === id)).filter(Boolean);
-  paint($('#eCatChips'), spend.map(c => chip(c)).join('') + (rest.length ? '<span class="chipsep" aria-hidden="true"></span>' + rest.map(c => chip(c)).join('') : '')
-    + disc.map((c, i) => chip(c, i === disc.length - 1 ? 'cdisc' : '')).join(''));
+/* One even grid (owner, Dec 2026: "align them nicely to a grid … so they all fit in even rows and columns, and
+   Discretionary somewhere in the right middle, not the bottom row and not the top row, but on the right-most column").
+   - No divider between spending and income/transfers: it left half-empty rows on both sides of it. Spending comes
+     first and income/transfers follow in the same grid.
+   - catGrid picks the number of columns from the room there is (tiles at least CAT_MIN px wide: 3 on a phone, 4 or 5 on
+     wider screens), choosing among the two largest counts the one that leaves the fewest empty cells. Any cells still
+     left over in the last row are filled by widening its tiles with the longest names (grid-column: span 2), so every
+     row is full and nothing is left alone. 17 tiles on a phone: 3 across, 6 full rows, one double-width tile.
+   - Discretionary (the last unplanned category) goes in the right-most column of a middle row (never the top or the
+     bottom row), the middle row nearest the centre that keeps it among the spending tiles; it is placed by page order,
+     so screen readers and the keyboard meet it where it is seen. Fewer than 3 rows has no middle row: then bottom right.
+   - fitCatTiles makes every label fit: one font size for all tiles, the largest that fits the longest name (down to
+     80% of normal); beyond that the name is cut with "…" and the full name is in the tile's tooltip.
+   Laid out when the sheet opens (it must be on screen to measure) and again if a turn of the phone changes the columns. */
+const CAT_MIN = 98, CAT_GAP = 6;
+function catGrid(n, w, nSpend) {
+  const most = Math.max(3, Math.min(5, Math.floor((w + CAT_GAP) / (CAT_MIN + CAT_GAP)) || 3));
+  const cand = [most, most - 1].filter(c => c >= 3), left = c => (c - n % c) % c;
+  const cols = cand.slice().sort((a, b) => ((Math.ceil(n / b) >= 3) - (Math.ceil(n / a) >= 3)) || left(a) - left(b) || b - a)[0];
+  const rows = Math.ceil(n / cols), mid = (rows - 1) / 2;
+  let dRow = rows - 1;
+  if (rows >= 3) {
+    const rs = []; for (let r = 1; r <= rows - 2; r++) rs.push(r);
+    const inSpend = r => r * cols + cols - 1 <= nSpend; // its place still falls inside (or right after) the spending tiles
+    dRow = rs.sort((a, b) => (inSpend(b) - inSpend(a)) || Math.abs(a - mid) - Math.abs(b - mid) || b - a)[0];
+  }
+  return {cols, rows, extra: left(cols), discAt: Math.min(n - 1, dRow * cols + cols - 1), dRow};
 }
+function fillCatChips() {
+  const cats = state.config.categories, dids = discIds(), box = $('#eCatChips');
+  const pins = (state.config.chips || []).map(id => cats.find(c => c.id === id && c.type === 'Expense')).filter(Boolean);
+  const discs = dids.map(id => cats.find(c => c.id === id)).filter(Boolean), disc = discs[discs.length - 1];
+  const spend = pins.concat(cats.filter(c => c.type === 'Expense' && !pins.includes(c))).filter(c => c !== disc && !dids.includes(c.id)).concat(discs.slice(0, -1));
+  const rest = cats.filter(c => c.type !== 'Expense' && c.role !== 'cardadj');
+  const list = spend.concat(rest), n = list.length + (disc ? 1 : 0);
+  const w = (box && box.clientWidth) || Math.min((typeof innerWidth === 'number' && innerWidth) || 380, 560) - 32;
+  const G = catGrid(n, w, spend.length);
+  if (disc) list.splice(G.discAt, 0, disc);
+  const span = list.map(() => 1), last = (G.rows - 1) * G.cols;
+  // Fill the last row: widen its longest names first (one extra column each, round again if needed).
+  const lastIdx = list.map((c, i) => i).filter(i => i >= last).sort((a, b) => (list[b].short || list[b].name).length - (list[a].short || list[a].name).length || a - b);
+  for (let k = 0; k < G.extra && lastIdx.length; k++) span[lastIdx[k % lastIdx.length]]++;
+  const chip = (c, i) => `<button type="button" class="chipb${c === disc ? ' cdisc' : ''}" data-act="e-chip" data-id="${esc(c.id)}" aria-pressed="false" title="${esc(c.name)}"${span[i] > 1 ? ` style="grid-column:span ${span[i]}"` : ''}>${esc(c.short || c.name)}</button>`;
+  paint(box, list.map(chip).join(''));
+  if (box && box.style) { box.style.gridTemplateColumns = 'repeat(' + G.cols + ',minmax(0,1fr))'; box.dataset.cols = String(G.cols); box.dataset.w = String(Math.round(w)); }
+  fitCatTiles();
+  return G;
+}
+function fitCatTiles() {
+  const box = $('#eCatChips'); if (!box || !box.clientWidth || !box.style || !box.querySelectorAll) return;
+  box.style.setProperty('--ct-k', '1');
+  let k = 1;
+  box.querySelectorAll('.chipb').forEach(b => { const pad = 12, need = b.scrollWidth - pad, have = b.clientWidth - pad; if (need > have + 0.5 && need > 0) k = Math.min(k, have / need); });
+  box.style.setProperty('--ct-k', String(Math.max(0.8, Math.floor(k * 100) / 100)));
+}
+// A turn of the phone (or a wider window) can change the number of columns: lay the tiles out again, keeping the pick.
+let catRz; window.addEventListener('resize', () => { clearTimeout(catRz); catRz = setTimeout(() => {
+  const box = $('#eCatChips'); if (!state.config || $('#entryScrim').hidden || !box || !box.clientWidth) return;
+  if (Math.abs(box.clientWidth - (+box.dataset.w || 0)) < 8) return; // the keyboard opening changes the height, not this
+  fillCatChips(); const cur = $('#eCat').value;
+  document.querySelectorAll('#eCatChips .chipb').forEach(b => b.setAttribute('aria-pressed', String(!!cur && b.dataset.id === cur)));
+}, 150); });
 
 /* ---------- entry form text boxes ----------
    Built as editable areas rather than <input> boxes: Chrome and Android autofill only offer saved cards,
@@ -8518,7 +8566,7 @@ let editing = null, delArmed = false;
 function openEntry(t) {
   ensureInvestCat();
   const X = ctx(); editing = t || null; delArmed = false;
-  fillCatOptions($('#eCat'), X, false); fillCatChips();
+  fillCatOptions($('#eCat'), X, false);
   $('#entryTitle').textContent = t ? 'Edit entry' : 'Add entry';
   $('#eAmt').value = t ? String(t.amount) : ''; $('#eAmtCalc').textContent = '';
   /* No category is picked for a new entry (owner, Dec 2026: "no default category should be selected for anything, just like
@@ -8547,6 +8595,7 @@ function openEntry(t) {
   ['#eCatChips', '#ePayChips', '#ePayCardChips', '#eInvChips'].forEach(sel => { $(sel).scrollLeft = 0; delete $(sel).dataset.mode; });
   entryFor = t ? forKey(t.for, t.date) : ''; entryForOpen = false;
   $('#entryScrim').hidden = false; // shown first so the rows can measure themselves
+  fillCatChips(); // the category grid is worked out from the width it has, so only once the sheet is showing
   setCat(startCat); setEntryDate(t ? t.date : todayStr()); remFillFor(t);
   $('#eDel').hidden = !t; $('#eDel').classList.remove('armed'); $('#eDel').textContent = 'Delete';
   $('#eAgain').hidden = !!t; $('#eErr').hidden = true;
