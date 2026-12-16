@@ -72,7 +72,7 @@ function page(opts = {}) {
     cardList: () => opts.cards || [{id: 'k1', name: 'Amex'}, {id: 'k2', name: 'HDFC card'}], cardName: id => id, invAccts: () => [],
     paint: (el, h) => { el.html = h; }, esc: s => String(s), acctHint: () => '', rdHint: () => '', bankNoMove: () => '', isEntry: () => false, chipsShow() {},
     fmtDate: d => d, dayOf: () => 1, stmtFor: d => d, dueOf: () => '',
-    ensureInvestCat() {}, fillCatOptions() {}, fillCatChips() {}, rdCost: () => 0, redeemPlan: () => ({}), rdTake: () => 0, forKey: () => '', budgetKey: () => '2026-12',
+    ensureInvestCat() {}, fillCatOptions() {}, discIds: () => ['disc'], fillCatChips() {}, rdCost: () => 0, redeemPlan: () => ({}), rdTake: () => 0, forKey: () => '', budgetKey: () => '2026-12',
     setCat: id => { $('#eCat').value = id; sb.renderPay(); }, setEntryDate: d => { $('#eDate').value = d; }, todayStr: () => '2026-12-16', remFillFor() {}, remFill() {},
     dropKeyboard: () => log.push('dropKeyboard'), focusBox: (el, quiet) => { log.push(['focus', el.name, !!quiet]); sb.document.activeElement = el; },
     reveal: el => log.push(['reveal', el.name]),
@@ -82,7 +82,7 @@ function page(opts = {}) {
   };
   // The page's own state lives in let-bindings; expose them through getters so the test can read and set them.
   const names = ['payMode', 'payAcct', 'payCard', 'payInv', 'payWas'];
-  const code = [X.decl(SRC, 'payMode'), X.decl(SRC, 'payPick'), X.fn(SRC, 'entryPay'), X.fn(SRC, 'payBanks'), X.fn(SRC, 'renderPay'), X.fn(SRC, 'setPay'),
+  const code = [X.decl(SRC, 'payMode'), X.decl(SRC, 'payPick'), X.fn(SRC, 'entryPay'), X.fn(SRC, 'entryCheck'), X.decl(SRC, 'discAuto'), X.fn(SRC, 'payBanks'), X.fn(SRC, 'renderPay'), X.fn(SRC, 'setPay'),
     X.fn(SRC, 'openEntry'), X.fn(SRC, 'focusAmount'), X.fn(SRC, 'saveEntry'), X.decl(SRC, 'entryFor'), X.decl(SRC, 'editing')].join('\n') +
     `\n;({renderPay, setPay, openEntry, saveEntry, get editing() { return editing; }, ${names.map(n => `get ${n}() { return ${n}; }, set ${n}(v) { ${n} = v; }`).join(', ')}})`;
   const vm = require('node:vm');
@@ -150,7 +150,7 @@ test('tapping Bank with two banks picks no bank for you; with one bank it is pic
 
 test('Save with no payment picked is refused: nothing stored, message shown, Cash/Bank/Card ringed, keyboard put away', async () => {
   const P = page();
-  P.f.openEntry(); P.$('#eAmt').value = '450';
+  P.f.openEntry(); P.$('#eAmt').value = '450'; P.sb.setCat('groc');
   await P.f.saveEntry(false);
   assert.deepEqual(P.saved(), [], 'nothing reaches the store');
   assert.equal(P.$('#eErr').hidden, false);
@@ -176,24 +176,24 @@ test('Enter (form submit) runs the same saveEntry', () => {
 
 test('once picked it saves; the way it was paid is not remembered for next time', async () => {
   const P = page();
-  P.f.openEntry(); P.$('#eAmt').value = '450'; P.f.setPay('bank');
+  P.f.openEntry(); P.$('#eAmt').value = '450'; P.sb.setCat('groc'); P.f.setPay('bank');
   P.f.payAcct = 'b2'; P.f.renderPay(); // the e-acct chip tap
   await P.f.saveEntry(false);
   assert.equal(P.saved().length, 1);
   assert.equal(P.saved()[0].acct, 'b2'); assert.equal(P.saved()[0].card, '');
   const w = P.log.filter(x => Array.isArray(x) && x[0] === 'writePref').map(x => x[1]);
-  assert.ok(w.length && w.every(p => !('bank' in p) && !('card' in p)), 'no bank or card remembered');
+  assert.ok(w.length && w.every(p => !('bank' in p) && !('card' in p) && !('cat' in p)), 'no bank, card or category remembered');
   assert.ok(P.log.includes('closeEntry'));
 });
 
-test('Add another: saved, then Cash/Bank/Card back to blank, category kept, cursor in Amount', async () => {
+test('Add another: saved, then category and Cash/Bank/Card back to blank, cursor in Amount', async () => {
   const P = page();
-  P.f.openEntry(); P.$('#eAmt').value = '120'; P.f.setPay('cash');
+  P.f.openEntry(); P.$('#eAmt').value = '120'; P.sb.setCat('groc'); P.f.setPay('cash');
   await P.f.saveEntry(true);
   assert.equal(P.saved().length, 1); assert.equal(P.saved()[0].acct, 'cash');
   assert.equal(P.f.payMode, ''); assert.equal(P.f.payAcct, ''); assert.equal(P.f.payCard, '');
   assert.deepEqual(P.pressed(), []);
-  assert.equal(P.$('#eCat').value, 'groc');
+  assert.equal(P.$('#eCat').value, '', 'no category carried over (owner, Dec 2026)');
   assert.equal(P.$('#eAmt').value, '');
   const f = P.focused(); assert.equal(f[f.length - 1], '#eAmt');
   // and the next one is refused until a way is picked again

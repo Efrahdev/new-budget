@@ -1062,6 +1062,7 @@ html.kb #entryForm{padding-top:16px}
 #entryForm .gridchips:not([hidden]){display:grid}
 #entryForm .gridchips.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
 #entryForm .chipsep{grid-column:1/-1;margin:2px 0}
+#entryForm #eCatChips .cdisc{grid-column:-2/-1} /* Discretionary: bottom row, right-most column (fillCatChips) */
 #entryForm .chipb{display:block;min-width:0;padding:10px 8px;border-radius:var(--e-r);background:var(--e-s1);box-shadow:var(--e-ring);color:var(--ink);font-size:calc(13.5px*var(--fs,1));font-weight:600;line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--spring)}
 #entryForm .chipb:hover{background:var(--e-s2)}
@@ -1130,6 +1131,8 @@ html.kb .calcb{height:38px}
 #ePayHint.nomove{color:var(--bad-ink);font-weight:600}
 /* Save refused because Cash / Bank / Card was not picked: a red ring round the three, and the hint in red, until one is tapped. */
 .field.need #ePaySeg{box-shadow:0 0 0 2px var(--bad)}
+.field.need #eCatChips{outline:2px solid var(--bad);outline-offset:4px;border-radius:var(--e-r,12px)}
+.field.need > #eCatLbl{color:var(--bad-ink)}
 .field.need #ePayHint{color:var(--bad-ink);font-weight:600}
 .emore summary{cursor:pointer;font-size:calc(14.5px*var(--fs,1));font-weight:600;color:var(--accent);list-style:none;display:inline-flex;align-items:center;gap:8px;padding:4px 0}
 .emore summary::-webkit-details-marker{display:none}
@@ -2539,7 +2542,7 @@ body[data-view="overview"]{--aura-1:rgba(79,70,229,.055);--aura-2:rgba(49,46,129
     <h3 id="entryTitle">Add entry</h3>
     <div class="field" data-focus="eAmt"><span id="eAmtLbl">Amount</span>
       <div class="amtbox">
-        <div id="eAmt" class="tbox amount-in" role="textbox" aria-labelledby="eAmtLbl" inputmode="text" enterkeyhint="next" autocorrect="off" spellcheck="false" data-placeholder="0"></div>
+        <div id="eAmt" class="tbox amount-in" role="textbox" aria-labelledby="eAmtLbl" inputmode="decimal" enterkeyhint="next" autocorrect="off" spellcheck="false" data-placeholder="0"></div>
         <button type="button" id="eAmtCalc" data-calc="=" title="Work it out" aria-live="polite"></button>
       </div>
     </div>
@@ -6352,11 +6355,31 @@ function discTagList() {
   Object.values(state.cycles || {}).forEach(d => Object.values((d && d.txns) || {}).forEach(t => { if (t && ids.includes(t.cat) && t.tag) set.add(t.tag); }));
   return [...set].sort((a, b) => a.localeCompare(b));
 }
+/* The tag picked for you the moment Discretionary is chosen (owner, Dec 2026: "the moment you activate discretion, by
+   default Kashmir, the tag should be chosen"; said by voice, heard as "cachemire"). Your own Kashmir tag is used, however
+   it is spelt (Kashmir, Kashmir trip, kashmir…); if several match, the one named just "Kashmir", else the one used most;
+   if you have none yet, "Kashmir" itself. config.discTagDefault, when set, names a different default. You can always
+   tap another tag, or tap Kashmir again to clear it. Applied in setCat, only when the category CHANGES to Discretionary
+   on an entry with no tag yet; an edited entry keeps the tag it was saved with. */
+const DISC_TAG_DEFAULT = 'Kashmir', DISC_TAG_RX = /k[ae]?shm[ie]e?r|cashmere|cachemire/i;
+function discDefaultTag(list) {
+  list = list || discTagList();
+  const set = String((state.config && state.config.discTagDefault) || '').trim(), lc = s => s.toLowerCase();
+  if (set) return list.find(t => lc(t) === lc(set)) || set;
+  const hits = list.filter(t => DISC_TAG_RX.test(t));
+  if (hits.length <= 1) return hits[0] || DISC_TAG_DEFAULT;
+  const exact = hits.find(t => lc(t.trim()) === lc(DISC_TAG_DEFAULT)); if (exact) return exact;
+  const ids = discIds(), use = {};
+  Object.values(state.cycles || {}).forEach(d => Object.values((d && d.txns) || {}).forEach(t => { if (t && ids.includes(t.cat) && t.tag) use[t.tag] = (use[t.tag] || 0) + 1; }));
+  return hits.slice().sort((a, b) => (use[b] || 0) - (use[a] || 0) || a.length - b.length || a.localeCompare(b))[0];
+}
+let discAuto = ''; // the tag setCat filled in by itself; taken off again if you switch away from Discretionary untouched
 function discTagChips() {
   const box = $('#eDiscTagBox'); if (!box || !state.config) return;
   const on = discIds().includes($('#eCat').value); box.hidden = !on; if (!on) return;
-  const cur = ($('#eTag').value || '').trim();
-  paint($('#eDiscTags'), discTagList().map(t => `<button type="button" class="chipb" data-act="e-dtag" data-v="${esc(t)}" aria-pressed="${t === cur}">${esc(t)}</button>`).join('')
+  const cur = ($('#eTag').value || '').trim(), list = discTagList();
+  if (cur && !list.includes(cur)) list.unshift(cur); // the chosen tag always shows as a lit button, even a brand new one
+  paint($('#eDiscTags'), list.map(t => `<button type="button" class="chipb" data-act="e-dtag" data-v="${esc(t)}" aria-pressed="${t === cur}">${esc(t)}</button>`).join('')
     + `<button type="button" class="chipb chip-new" data-act="e-dtag-new">+ New tag</button>`);
 }
 document.addEventListener('click', ev => {
@@ -8060,6 +8083,13 @@ function entryPay(p) {
   if (p.mode === 'card') return p.card ? {acct: '', card: p.card, invTo: ''} : {err: "Choose the card (add cards in the vault's Credit cards).", need: 'card'};
   return {err: p.ty === 'Income' ? 'Choose where it was received: Cash, Bank or Card.' : p.ty === 'Transfer' ? 'Choose where it came from: Cash, Bank or Card.' : 'Choose how it was paid: Cash, Bank or Card.', need: 'mode'};
 }
+// The one check before any save: a category first, then how it was paid (entryPay). With no category, the payment can only
+// be judged as Cash/Bank/Card picked or not; when both are missing, both are named and both get the red ring.
+function entryCheck(p) {
+  if (p.cat) return entryPay(p);
+  const m = entryPay(Object.assign({}, p, {pay: false, isInv: false, rd: false}));
+  return m.need === 'mode' ? {err: 'Choose a category, and how it was paid: Cash, Bank or Card.', need: 'cat', also: 'mode'} : {err: 'Choose a category.', need: 'cat'};
+}
 function payBanks() {
   const am = {}; state.config.accounts.forEach(a => { am[a.id] = a; });
   const list = (state.config.payBanks || []).map(id => am[id]).filter(Boolean);
@@ -8340,8 +8370,15 @@ function matchCategory(text) {
   return best;
 }
 function setCat(id, fromText) {
-  const c = state.config.categories.find(x => x.id === id), show = $('#eCatShow');
+  const c = state.config.categories.find(x => x.id === id), show = $('#eCatShow'), prev = $('#eCat').value, dids = discIds();
   $('#eCat').value = c ? c.id : '';
+  // Discretionary picks its default tag (discDefaultTag) when you move onto it; moving off takes that tag away again if
+  // you left it as it was. Staying on the same category, or opening an entry to edit, changes no tag.
+  const nowDisc = !!c && dids.includes(c.id), wasDisc = !!prev && dids.includes(prev);
+  if (nowDisc && !wasDisc && !$('#eTag').value.trim()) { discAuto = discDefaultTag(); $('#eTag').value = discAuto; }
+  else if (!nowDisc && wasDisc && discAuto && $('#eTag').value.trim() === discAuto) $('#eTag').value = '';
+  if (!nowDisc) discAuto = '';
+  if (c) $('#eCatChips').parentElement.classList.remove('need'); // the red ring from a refused Save goes once one is picked
   if (c && fromText) { show.textContent = '✓ ' + c.name; show.className = 'ok'; }
   else if (c) { show.textContent = ''; show.className = ''; }
   // (Say-or-type box commented out: // else if (fromText && $('#eCatText').value.trim()) { show.textContent = 'No category matches that. Tap one below.'; show.className = 'bad'; })
@@ -8352,11 +8389,19 @@ function setCat(id, fromText) {
 }
 // Quick-pick buttons: the pinned ones first (config.chips, in that order), then the other spending
 // categories in Setup order, then income and transfers. A category's short label (c.short) is used if set.
+/* Discretionary is always the LAST tile, in the bottom row's right-most column, next to the thumb (owner, Dec 2026).
+   It comes last in the page order too, after income and transfers, and its class .cdisc pins it to the grid's last
+   column (CSS grid-column:-2/-1), so it stays bottom right with 3 or 4 columns and any number of categories: when the
+   last row is short it sits at that row's right end, when the last row is full it starts a row of its own on the right.
+   With more than one unplanned category, only the last one is pinned; the others sit just before it. */
 function fillCatChips() {
-  const cats = state.config.categories, chip = c => `<button type="button" class="chipb" data-act="e-chip" data-id="${esc(c.id)}" aria-pressed="false" title="${esc(c.name)}">${esc(c.short || c.name)}</button>`;
+  const cats = state.config.categories, dids = discIds();
+  const chip = (c, cls) => `<button type="button" class="chipb${cls ? ' ' + cls : ''}" data-act="e-chip" data-id="${esc(c.id)}" aria-pressed="false" title="${esc(c.name)}">${esc(c.short || c.name)}</button>`;
   const pins = (state.config.chips || []).map(id => cats.find(c => c.id === id && c.type === 'Expense')).filter(Boolean);
-  const spend = pins.concat(cats.filter(c => c.type === 'Expense' && !pins.includes(c))), rest = cats.filter(c => c.type !== 'Expense' && c.role !== 'cardadj');
-  paint($('#eCatChips'), spend.map(chip).join('') + (rest.length ? '<span class="chipsep" aria-hidden="true"></span>' + rest.map(chip).join('') : ''));
+  const spend = pins.concat(cats.filter(c => c.type === 'Expense' && !pins.includes(c))).filter(c => !dids.includes(c.id)), rest = cats.filter(c => c.type !== 'Expense' && c.role !== 'cardadj');
+  const disc = dids.map(id => cats.find(c => c.id === id)).filter(Boolean);
+  paint($('#eCatChips'), spend.map(c => chip(c)).join('') + (rest.length ? '<span class="chipsep" aria-hidden="true"></span>' + rest.map(c => chip(c)).join('') : '')
+    + disc.map((c, i) => chip(c, i === disc.length - 1 ? 'cdisc' : '')).join(''));
 }
 
 /* ---------- entry form text boxes ----------
@@ -8474,10 +8519,13 @@ function openEntry(t) {
   ensureInvestCat();
   const X = ctx(); editing = t || null; delArmed = false;
   fillCatOptions($('#eCat'), X, false); fillCatChips();
-  const pref = readPref();
   $('#entryTitle').textContent = t ? 'Edit entry' : 'Add entry';
   $('#eAmt').value = t ? String(t.amount) : ''; $('#eAmtCalc').textContent = '';
-  const startCat = t ? t.cat : (pref.cat && X.cm[pref.cat] ? pref.cat : (state.config.categories[0] || {}).id || '');
+  /* No category is picked for a new entry (owner, Dec 2026: "no default category should be selected for anything, just like
+     the cards", and it is mandatory). Not the last one used, not the first in Setup. Edits keep their own category. The
+     shortcuts that open the form FOR a category still set it: Pay on a card bill (card bill payment), Pay on a reminder
+     (the bill's own category) and + Add on the Discretionary tab (Discretionary). */
+  const startCat = t ? t.cat : '';
   $('#eNote').value = t ? t.note || '' : ''; $('#eMember').value = t ? t.member || '' : ''; $('#eTag').value = t ? t.tag || '' : '';
   $('#eRefund').checked = !!(t && t.refund);
   const rdT = !!t && isRedeem(t.cat, X.cm);
@@ -8487,8 +8535,8 @@ function openEntry(t) {
   $('#eRdAll').checked = rdT && !!t.inv && (P => P.V > 0.004 && rdTake(t) >= P.V - 0.5)(redeemPlan(X, t.inv, rdCost(t), false, t.id));
   $('#eRdAll').dataset.was = String($('#eRdAll').checked);
   // How it was paid. A new entry starts with nothing picked (no default, owner Dec 2026); an edited entry shows what it was.
-  payAcct = ''; payCard = ''; payInv = t && t.inv || ''; payWas = null;
-  $('#ePaySeg').parentElement.classList.remove('need');
+  payAcct = ''; payCard = ''; payInv = t && t.inv || ''; payWas = null; discAuto = '';
+  $('#ePaySeg').parentElement.classList.remove('need'); $('#eCatChips').parentElement.classList.remove('need');
   if (!t) payMode = '';
   else if (isCardPay(t.cat, X.cm)) { payMode = 'bank'; payAcct = X.res(t.acct) || ''; payCard = t.card || ''; }
   else if (t.card) { payMode = 'card'; payCard = t.card; }
@@ -8530,13 +8578,13 @@ async function saveEntry(again) {
     amt = -amt; refund = !refund;
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Choose a date.');
-  if (!cat) return fail('Tap a category.');
   const pay = isCardPay(cat, X.cm), inv = isInvest(cat, X.cm), rd = isRedeem(cat, X.cm);
-  // How it was paid: one check for every way of saving (Save, Enter, Add another), new entries and edits alike.
-  const P = entryPay({mode: payMode, acct: payAcct, card: payCard, inv: payInv, pay, isInv: inv, rd, ty: (X.cm[cat] || {}).type || 'Expense'});
+  // Category and how it was paid: one check for every way of saving (Save, Enter, Add another), new entries and edits alike.
+  const P = entryCheck({cat: X.cm[cat] ? cat : '', mode: payMode, acct: payAcct, card: payCard, inv: payInv, pay, isInv: inv, rd, ty: (X.cm[cat] || {}).type || 'Expense'});
   if (P.err) {
     fail(P.err);
-    if (P.need === 'mode') { const f = $('#ePaySeg').parentElement; f.classList.add('need'); dropKeyboard(); reveal(f); }
+    const ring = [].concat(P.need === 'cat' ? [$('#eCatChips').parentElement] : [], P.need === 'mode' || P.also === 'mode' ? [$('#ePaySeg').parentElement] : []);
+    if (ring.length) { ring.forEach(f => f.classList.add('need')); dropKeyboard(); reveal(ring[0]); }
     return;
   }
   const acct = P.acct, card = P.card, invTo = P.invTo; let rdC = null, rdTk = null;
@@ -8568,13 +8616,13 @@ async function saveEntry(again) {
   try { await API.putTxn(t, wasEditing ? wasEditing._doc : null); } catch (e) { return fail(writeErr(e)); }
   try { remAfterSave(t, X); } catch (e) { console.error('reminder', e); }
   const pref = readPref();
-  writePref({cat, inv: invTo || pref.inv || ''}); // the way it was paid is never remembered (no default, owner Dec 2026)
+  writePref({inv: invTo || pref.inv || ''}); // neither the category nor the way it was paid is remembered (no defaults, owner Dec 2026)
   const k = budgetKey(t);
   impactToast(k === state.cur ? 'Saved' : 'Saved in ' + cycleLabel(k), oldT, t, X); buzz(12);
-  // Add another: a fresh entry, so Cash/Bank/Card and the bank or card go back to unpicked (the category stays), and the
-  // cursor is in Amount, ready for the next figure.
+  // Add another: a fresh entry, so the category, Cash/Bank/Card and the bank or card all go back to unpicked (no defaults,
+  // owner Dec 2026), a Discretionary tag goes with its category, and the cursor is in Amount, ready for the next figure.
   if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); entryFor = ''; entryForOpen = false;
-    payMode = ''; payAcct = ''; payCard = ''; payWas = null; renderPay(); renderFor(); focusAmount(); }
+    payMode = ''; payAcct = ''; payCard = ''; payWas = null; if (discIds().includes(cat)) $('#eTag').value = ''; setCat(''); renderPay(); renderFor(); focusAmount(); }
   else closeEntry();
 }
 
@@ -10436,7 +10484,7 @@ function remPay(key) {
     // Cash/Bank/Card and the bank start unpicked. Only the card being paid (a card bill) and the investment are kept.
     const p = r.pay; payMode = ''; payAcct = ''; payWas = null; payCard = p.cat && isCardPay(p.cat, cm) ? p.card || '' : ''; payInv = p.inv || '';
     if (p.cat && cm[p.cat]) setCat(p.cat);
-    $('#eNote').value = p.note || r.title; $('#eMember').value = p.member || ''; $('#eTag').value = p.tag || '';
+    $('#eNote').value = p.note || r.title; $('#eMember').value = p.member || ''; $('#eTag').value = p.tag || $('#eTag').value; discTagChips(); // a Discretionary bill with no tag keeps the default one
     $('#eMore').open = !!(p.member || p.tag);
   } else $('#eNote').value = r.title;
   if (+r.amount > 0) $('#eAmt').value = String(r2(+r.amount)); // exact, so paying it clears the bill (P2.13)
