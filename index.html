@@ -1132,6 +1132,10 @@ html.kb .calcb{height:38px}
 #entryForm .efor-seg .segb{padding:0 4px;flex-direction:column;gap:0;line-height:1.15;min-height:42px}
 #entryForm .efor-seg .segb small{font-size:calc(10.5px*var(--fs,1));font-weight:500;opacity:.8}
 #eForHint{color:var(--ink-2);line-height:1.45}
+#entryForm .efor-sb{justify-self:start;font-size:calc(13.5px*var(--fs,1))}
+#entryForm .efor-part{display:grid;gap:6px;padding:10px;border-radius:var(--e-r);background:var(--e-s1);box-shadow:var(--e-ring)}
+#entryForm .efor-part .tbox{background:var(--sheet)}
+#eForHint.bad{color:var(--bad-ink);font-weight:600}
 #eForHint .linkbtn{font-size:inherit}
 #ePayHint.nomove{color:var(--bad-ink);font-weight:600}
 /* Save refused because Cash / Bank / Card was not picked: a red ring round the three, and the hint in red, until one is tapped. */
@@ -2580,6 +2584,12 @@ body[data-view="overview"]{--aura-1:rgba(79,70,229,.055);--aura-2:rgba(49,46,129
       <div class="efor" id="eForF" hidden>
         <div class="efor-h"><span id="eForLbl">Counts in budget</span><b id="eForNow"></b><button type="button" class="linkbtn" data-act="e-for-open" id="eForChg">Change</button></div>
         <div class="seg efor-seg" id="eForSeg" role="group" aria-labelledby="eForLbl" hidden></div>
+        <button type="button" class="linkbtn efor-sb" data-act="e-split" id="eSplitBtn" hidden>Part of it is for another month? Split it</button>
+        <div class="efor-part" id="eSplitF" hidden>
+          <div class="efor-h"><span id="eSplitLbl">Part for another month</span><button type="button" class="linkbtn" data-act="e-split-off">Don't split</button></div>
+          <div id="eSplitAmt" class="tbox" role="textbox" aria-labelledby="eSplitLbl" inputmode="decimal" enterkeyhint="done" autocorrect="off" spellcheck="false" data-placeholder="How much of it, like 1200"></div>
+          <div class="seg efor-seg" id="eSplitSeg" role="group" aria-label="The month that part counts in"></div>
+        </div>
         <small id="eForHint" hidden></small>
       </div>
     </div>
@@ -3704,6 +3714,12 @@ function renderOverview(X) {
    first. Discretionary is the last bar, against its yearly budget, "this year". Spending with no budget and Unlisted
    share one purple line; Cash in hand is a small tile under the chart. Every row opens the usual breakdown. */
 const BC_CAP = 1.5;
+// The Discretionary row's name, written the way the other budget names are (owner, 16 Dec 2026: his are all in capitals,
+// so it reads DISCRETIONARY; a list in ordinary case keeps "Discretionary").
+function discRowName(cats) {
+  const named = (cats || []).filter(c => c && c.type === 'Expense' && !c.unplanned && /[a-z]/i.test(String(c.name || '')));
+  return named.length && named.every(c => String(c.name) === String(c.name).toUpperCase()) ? 'DISCRETIONARY' : 'Discretionary';
+}
 function budgetChart(X, T, key) {
   const cats = state.config.categories.filter(c => c.type === 'Expense'), e = elapsed(key);
   const closed = key < cycleKeyOf(todayStr()), rows = [], out = [];
@@ -3746,7 +3762,7 @@ function budgetChartHtml(X, T, key) {
   let disc = '';
   if (M.disc) { const {D, st, r} = M.disc, left = D.left;
     // Owner, 16 Dec 2026: the row reads like every other budget (icon, name, amount, one word); no extra labels.
-    disc = `<div class="bc-row bc-disc"${whyAttr('disc-year')}><span class="bc-n">${catIco(X.cm[discIds()[0]] || {name: 'Discretionary', unplanned: true})}<span class="bc-nm">Discretionary</span></span>`
+    disc = `<div class="bc-row bc-disc"${whyAttr('disc-year')}><span class="bc-n">${catIco(X.cm[discIds()[0]] || {name: 'Discretionary', unplanned: true})}<span class="bc-nm">${discRowName(state.config.categories)}</span></span>`
       + bar(r, st || 'pur', `Discretionary ${D.year}: ${rs(D.spent)}${D.budget != null ? ' of ' + rs(D.budget) + ' for the year' : ', no yearly budget yet'}`, D.budget > 0 && M.disc.f > 0 && M.disc.f < 1 ? M.disc.f : null)
       + (D.budget == null ? `<span class="bc-v"><b class="num">${rs(D.spent)}</b><small>spent</small></span>` : val(Math.abs(left), st, r, false)) + '</div>'; }
   const outLine = M.out.length ? `<div class="bc-out"><span class="bc-ol">${sdot('pur')}No budget</span>${M.out.map(o => `<span class="bc-oi"${whyAttr(o.k)}>${esc(o.name)} <b class="num">${rs(o.v)}</b></span>`).join('')}</div>` : '';
@@ -8364,6 +8380,26 @@ function forHint(date, cur, ty, today) {
   if (date > today && dk > cycleKeyOf(today)) return {text: 'Dated ahead, so the money moves only on ' + fmtDM(date) + '.', act: 'Paid today? Count it in ' + cycleLabel(dk)};
   return null;
 }
+/* One payment, two budget months (owner, 16 Dec 2026: the maid's pay and a ₹1,200 advance for next month, paid
+   together). A month is one choice, so part of the amount can be put in a second month. It is saved as two entries on
+   the same date, from the same money: the rest counts in the month chosen above, the part in its own month. Every total
+   then reads the budget month the usual way (budgetKey); cash, bank and card still move by the full amount on the date. */
+let entrySplit = {on: false, k: ''};
+// The second month: the months on offer, minus the one the rest counts in. Next month when nothing is picked yet.
+function splitChoices(date, main, cur) {
+  const ks = forChoices(date, '').map(o => o.k).filter(k => k !== main);
+  if (MONTH_KEY.test(cur || '') && cur !== main && !ks.includes(cur)) { ks.push(cur); ks.sort(); }
+  const k = MONTH_KEY.test(cur || '') && cur !== main ? cur : ks.includes(shiftKey(main, 1)) ? shiftKey(main, 1) : ks[0];
+  return ks.map(x => ({k: x, label: cycleLabel(x), on: x === k}));
+}
+// The two entries a split saves, or why it can't: {err} or {rest: {amount, for}, part: {amount, for}}.
+function splitPlan(amt, date, main, part, partKey) {
+  if (!isFinite(part) || part <= 0) return {err: 'Type how much of it is for the other month, like 1200.'};
+  part = r2(part);
+  if (!(part < amt - 0.005)) return {err: 'The part for the other month must be less than the whole amount. To put all of it in one month, pick that month above and tap Don\'t split.'};
+  if (!MONTH_KEY.test(partKey || '') || partKey === main) return {err: 'Pick a different month for the part.'};
+  return {rest: {amount: r2(amt - part), for: forKey(main, date)}, part: {amount: part, for: forKey(partKey, date)}};
+}
 function renderFor() {
   const F = $('#eForF'); if (!F || !state.config) return;
   const date = $('#eDate').value, c = (state.config.categories || []).find(x => x.id === $('#eCat').value), ty = (c && c.type) || 'Expense';
@@ -8375,7 +8411,23 @@ function renderFor() {
   $('#eForChg').hidden = open;
   const seg = $('#eForSeg'); seg.hidden = !open;
   if (open) paint(seg, forChoices(date, f).map(o => `<button type="button" class="segb" data-act="e-for" data-k="${o.k}" aria-pressed="${o.on}">${esc(o.label)}${o.own ? '<small>its month</small>' : ''}</button>`).join(''));
-  const h = forHint(date, f, ty, todayStr()), hb = $('#eForHint');
+  // The split: offered once the months are open, for a new entry or an edit alike (never a transfer: no line then).
+  const canSplit = open, sp = canSplit && entrySplit.on, main = f || cycleKeyOf(date);
+  $('#eSplitBtn').hidden = !canSplit || sp; $('#eSplitF').hidden = !sp;
+  const hb = $('#eForHint');
+  if (sp) {
+    const ch = splitChoices(date, main, entrySplit.k); entrySplit.k = (ch.find(o => o.on) || {}).k || '';
+    paint($('#eSplitSeg'), ch.map(o => `<button type="button" class="segb" data-act="e-split-k" data-k="${o.k}" aria-pressed="${o.on}">${esc(o.label)}</button>`).join(''));
+    const amt = entryAmount($('#eAmt').value), raw = $('#eSplitAmt').value.trim(), P = raw && isFinite(amt) ? splitPlan(amt, date, main, entryAmount(raw), entrySplit.k) : null;
+    const when = date === todayStr() ? 'today' : 'on ' + fmtDM(date);
+    const txt = P && !P.err ? `${rs(P.rest.amount)} counts in ${cycleLabel(main)} and ${rs(P.part.amount)} in ${cycleLabel(entrySplit.k)}. All ${rs(amt)} leaves ${when}. It is saved as two entries.`
+      : P ? P.err : `The rest stays in ${cycleLabel(main)}. Type the part, then pick its month.`;
+    paint(hb, esc(txt)); hb.classList.toggle('bad', !!(P && P.err)); hb.hidden = false;
+    $('#eForNow').textContent = cycleLabel(main) + ' and ' + cycleLabel(entrySplit.k); F.classList.add('set');
+    return;
+  }
+  hb.classList.remove('bad');
+  const h = forHint(date, f, ty, todayStr());
   paint(hb, h ? esc(h.text) + (h.act ? ` <button type="button" class="linkbtn" data-act="e-for-today">${esc(h.act)}</button>` : '') : ''); hb.hidden = !h;
 }
 
@@ -8506,7 +8558,9 @@ function focusBox(el, quiet) { // focus with the cursor at the end (quiet: the p
   if (!el) return; if (quiet) el.focus({preventScroll: true}); else el.focus();
   try { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
 }
-['eAmt', 'eNote', 'eMember', 'eTag', 'eRdCost'].forEach(id => makeTextBox($('#' + id)));
+['eAmt', 'eNote', 'eMember', 'eTag', 'eRdCost', 'eSplitAmt'].forEach(id => makeTextBox($('#' + id)));
+// The split line under Counts in budget follows both amounts as they are typed.
+['#eAmt', '#eSplitAmt'].forEach(sel => $(sel).addEventListener('input', () => { if (state.config && entrySplit.on) renderFor(); }));
 // Item 2: money back from an investment: the line under Paid with shows the investment before → after and the profit.
 ['#eAmt', '#eRdCost'].forEach(sel => $(sel).addEventListener('input', () => { if (state.config && isRedeem($('#eCat').value, ctx().cm)) renderPay(); }));
 $('#eRdAll').addEventListener('change', () => { if (state.config) renderPay(); });
@@ -8625,7 +8679,7 @@ function openEntry(t) {
   else payMode = ''; // older entry with no payment recorded: it must be given one (Cash, Bank or Card) before it saves again
   $('#eCat').value = startCat; // $('#eCatText').value = '';  (say-or-type box commented out)
   ['#eCatChips', '#ePayChips', '#ePayCardChips', '#eInvChips'].forEach(sel => { $(sel).scrollLeft = 0; delete $(sel).dataset.mode; });
-  entryFor = t ? forKey(t.for, t.date) : ''; entryForOpen = false;
+  entryFor = t ? forKey(t.for, t.date) : ''; entryForOpen = false; entrySplit = {on: false, k: ''}; $('#eSplitAmt').value = '';
   $('#entryScrim').hidden = false; // shown first so the rows can measure themselves
   fillCatChips(); // the category grid is worked out from the width it has, so only once the sheet is showing
   setCat(startCat); setEntryDate(t ? t.date : todayStr()); remFillFor(t);
@@ -8690,19 +8744,29 @@ async function saveEntry(again) {
   // The budget month: spending and income only. With an older sheet script it can't be chosen, and an edit keeps what the entry had.
   const forV = ((X.cm[cat] || {}).type || 'Expense') === 'Transfer' ? '' : forOk() ? forKey(entryFor, date) : editing ? forKey(editing.for, date) : '';
   if (forV) t.for = forV;
+  // Split across two budget months: two entries, same date, same money; the rest here, the part in its own month.
+  let partT = null;
+  if (entrySplit.on && forOk() && ((X.cm[cat] || {}).type || 'Expense') !== 'Transfer') {
+    const P = splitPlan(amt, date, forKey(entryFor, date) || cycleKeyOf(date), entryAmount($('#eSplitAmt').value), entrySplit.k);
+    if (P.err) return fail(P.err, $('#eSplitAmt'));
+    t.amount = P.rest.amount; delete t.for; if (P.rest.for) t.for = P.rest.for;
+    partT = Object.assign({}, t, {id: newId(), amount: P.part.amount, at: Date.now()}); delete partT.for; if (P.part.for) partT.for = P.part.for;
+  }
   if (rd) { t.cost = rdC; t.take = rdTk; } // refund stays on, so an older app also moves the bank up (its "money coming in" rule)
   const wasEditing = editing, oldT = wasEditing ? (X.txns.find(x => x.id === wasEditing.id) || wasEditing) : null;
-  if (isEntry()) state.mine[t.id] = 1;
+  if (isEntry()) { state.mine[t.id] = 1; if (partT) state.mine[partT.id] = 1; }
   if (again) focusAmount(); // the cursor goes back to Amount inside the tap on Add another, so a phone raises its keyboard
   try { await API.putTxn(t, wasEditing ? wasEditing._doc : null); } catch (e) { return fail(writeErr(e)); }
-  try { remAfterSave(t, X); } catch (e) { console.error('reminder', e); }
+  if (partT) { try { await API.putTxn(partT, null); } catch (e) { return fail('The first part is saved; the part for ' + cycleLabel(budgetKey(partT)) + ' is not. ' + writeErr(e)); } }
+  try { remAfterSave(partT ? Object.assign({}, t, {amount: r2(t.amount + partT.amount)}) : t, X); } catch (e) { console.error('reminder', e); } // a reminder repeats the whole payment
   const pref = readPref();
   writePref({inv: invTo || pref.inv || ''}); // neither the category nor the way it was paid is remembered (no defaults, owner Dec 2026)
   const k = budgetKey(t);
-  impactToast(k === state.cur ? 'Saved' : 'Saved in ' + cycleLabel(k), oldT, t, X); buzz(12);
+  impactToast(partT ? 'Saved: ' + rs(t.amount) + ' in ' + cycleLabel(k) + ', ' + rs(partT.amount) + ' in ' + cycleLabel(budgetKey(partT))
+    : k === state.cur ? 'Saved' : 'Saved in ' + cycleLabel(k), oldT, partT ? Object.assign({}, t, {amount: r2(t.amount + partT.amount)}) : t, X); buzz(12);
   // Add another: a fresh entry, so the category, Cash/Bank/Card and the bank or card all go back to unpicked (no defaults,
   // owner Dec 2026), a Discretionary tag goes with its category, and the cursor is in Amount, ready for the next figure.
-  if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); entryFor = ''; entryForOpen = false;
+  if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); entryFor = ''; entryForOpen = false; entrySplit = {on: false, k: ''}; $('#eSplitAmt').value = '';
     payMode = ''; payAcct = ''; payCard = ''; payWas = null; if (discIds().includes(cat)) $('#eTag').value = ''; setCat(''); renderPay(); renderFor(); focusAmount(); }
   else closeEntry();
 }
@@ -8941,6 +9005,9 @@ document.addEventListener('click', ev => {
   else if (a === 'e-chip') setCat(b.dataset.id);
   else if (a === 'e-for') { const k = b.dataset.k; entryFor = k === cycleKeyOf($('#eDate').value) ? '' : k; entryForOpen = true; renderFor(); }
   else if (a === 'e-for-open') { entryForOpen = true; renderFor(); }
+  else if (a === 'e-split') { entrySplit = {on: true, k: ''}; renderFor(); focusBox($('#eSplitAmt')); }
+  else if (a === 'e-split-off') { entrySplit = {on: false, k: ''}; $('#eSplitAmt').value = ''; renderFor(); }
+  else if (a === 'e-split-k') { entrySplit.k = b.dataset.k; renderFor(); }
   else if (a === 'e-for-today') { entryFor = cycleKeyOf($('#eDate').value); entryForOpen = true; setEntryDate(todayStr()); requestAnimationFrame(remPreview); }
   else if (a === 'e-pay') setPay(b.dataset.v);
   else if (a === 'e-acct') { payAcct = b.dataset.id; renderPay(); }

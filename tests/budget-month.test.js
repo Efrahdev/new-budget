@@ -171,9 +171,9 @@ test('restoring a backup keeps budget months, and only a month other than the da
 });
 
 test('the form line: quiet until changed, then the months and what happens to the money', () => {
-  const el = {}, $ = s => el[s] || (el[s] = {value: '', hidden: true, textContent: '', html: '', classList: {on: false, toggle(c, v) { this.on = !!v; }}});
+  const el = {}, $ = s => el[s] || (el[s] = {value: '', hidden: true, textContent: '', html: '', classList: {on: false, toggle(c, v) { this.on = !!v; }, add() { this.on = true; }, remove() { this.on = false; }}});
   const sb = {$, state: {config: CFG}, gsOk: true, startDay: () => 25, todayStr: () => TODAY, fmtDM: d => d.slice(8) + '/' + d.slice(5, 7), Date, String, Number, Math,
-    esc: s => String(s), paint: (e, h) => { e.html = h; }, entryFor: '', entryForOpen: false};
+    esc: s => String(s), paint: (e, h) => { e.html = h; }, entryFor: '', entryForOpen: false, entrySplit: {on: false, k: ''}};
   sb.forOk = () => sb.gsOk;
   const f = X.load(SRC, ['pad', 'ymd', 'parseYmd', 'cycleKeyOf'].concat(FOR, ['forChoices', 'forHint', 'renderFor']), sb);
   $('#eDate').value = TODAY; $('#eCat').value = 'maid'; $('#eForF');
