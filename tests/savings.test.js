@@ -10,7 +10,7 @@ const CATS = [{id: 'groc', name: 'Groceries', type: 'Expense', group: 'Variable'
 function load(hist) {
   const sb = {state: {config: {categories: CATS, budgetHist: hist}}, todayStr: () => '2026-12-11', cycleKeyOf: d => d.slice(0, 7),
     elapsed: k => ({f: k < '2026-12' ? 1 : k > '2026-12' ? 0 : 0.5, days: 30, day: 15}), Math, Object, JSON, Array, String};
-  return X.load(X.read('index.html'), ['isLumpy', 'budgetVer', 'budgetFor', 'budgetOf', 'cycleOutlook', 'savedTitle'], sb);
+  return X.load(X.read('index.html'), ['isLumpy', 'budgetVer', 'isBudgetPlan', 'budgetList', 'budgetPlanned', 'budgetSync', 'budgetFor', 'budgetOf', 'cycleOutlook', 'savedTitle'], sb);
 }
 const T = (inc, byCat) => ({inc, exp: Object.values(byCat).reduce((a, v) => a + v, 0), byCat});
 

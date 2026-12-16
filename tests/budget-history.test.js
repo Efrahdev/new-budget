@@ -8,7 +8,7 @@ const X = require('./lib/extract');
 const plain = o => JSON.parse(JSON.stringify(o));
 function load(cfg) {
   const sb = {state: {config: cfg}, clone: o => JSON.parse(JSON.stringify(o)), todayStr: () => '2026-12-11', cycleKeyOf: d => d.slice(0, 7), Date, Math, Object, JSON, Array, String};
-  const f = X.load(X.read('index.html'), ['budgetVer', 'budgetFor', 'budgetOf', 'budgetSnap', 'sameBudgets', 'budgetHistNext', 'migrateConfig'], sb);
+  const f = X.load(X.read('index.html'), ['budgetVer', 'isBudgetPlan', 'budgetList', 'budgetPlanned', 'budgetSync', 'budgetFor', 'budgetOf', 'budgetSnap', 'sameBudgets', 'budgetHistNext', 'migrateConfig'], sb);
   return {sb, f};
 }
 const CATS = [{id: 'groc', name: 'Groceries', type: 'Expense', budget: 12000}, {id: 'eat', name: 'Eating out', type: 'Expense', budget: 4000},
@@ -65,5 +65,5 @@ test('every place that reads a month\'s budget passes the month', () => {
   const src = X.read('index.html');
   const calls = src.match(/budgetOf\([^)]*\)/g).filter(c => !/^budgetOf\(c, spent, key\)$/.test(c));
   calls.forEach(c => assert.match(c, /, (key|mk)\)$/, c));
-  assert.match(src, /budgetHistNext\(state\.config\.budgetHist, state\.config\.categories, d\.categories, cycleKeyOf\(todayStr\(\)\)\)/, 'Setup save adds a version');
+  assert.match(src, /budgetSave\(state\.config, d\.categories, budgetFromKey\(cur\), cur, state\.budgetLater\)/, 'Setup save adds a version, from the month picked');
 });

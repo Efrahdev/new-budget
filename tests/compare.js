@@ -18,7 +18,7 @@ const X = require('./lib/extract');
 const NAMES = ['pad', 'ymd', 'parseYmd', 'dayDiff', 'r2', 'lastDay', 'clampDay', 'dayOf', 'addDays', 'startDay', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'cycleRange', 'elapsed', 'TIME_KEY', 'owedVal', 'isLiveAcct',
   'afterRecord', 'isSched', 'countsLive', 'acctResolver', 'namesDecide', 'isCardPay', 'isInvest', 'isRedeem', 'rdCost', 'rdTake', 'rdProfit', 'isDisc', 'DISC_YEAR', 'discBudget', 'discYear', 'isAtm', 'moneyMoves', 'cycleTotals', 'ctx',
   'stmtFor', 'stepStmt', 'dueFor', 'PAID_EPS', 'dueOf', 'cardList', 'cardBase', 'ADJ_TAG', 'isCardAdj', 'cardLedger', 'cardOwedAsOf',
-  'isLumpy', 'budgetVer', 'budgetFor', 'budgetOf', 'cycleOutlook', 'budgetLeft', 'avgSpend', 'wealthCalc'];
+  'isLumpy', 'budgetVer', 'isBudgetPlan', 'budgetList', 'budgetPlanned', 'budgetSync', 'budgetFor', 'budgetOf', 'cycleOutlook', 'budgetLeft', 'avgSpend', 'wealthCalc'];
 function engine(src, label, backup, today) {
   backup = JSON.parse(JSON.stringify(backup)); // each engine its own copy, so neither sees what the other changed
   const names = NAMES.filter(n => X.findFunction(src, n) || X.findDecl(src, n));

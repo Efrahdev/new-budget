@@ -10,7 +10,7 @@ const {loadCode} = require('./lib/fakegas');
 
 const SRC = X.read('index.html');
 const plain = v => JSON.parse(JSON.stringify(v));
-const NAMES = ['pad', 'startDay', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'budgetVer', 'budgetFor', 'budgetOf', 'budgetSnap', 'sameBudgets', 'budgetHistNext', 'migrateConfig'];
+const NAMES = ['pad', 'startDay', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'budgetVer', 'isBudgetPlan', 'budgetList', 'budgetPlanned', 'budgetSync', 'budgetFor', 'budgetOf', 'budgetSnap', 'sameBudgets', 'budgetHistNext', 'migrateConfig'];
 function app(cfg, today) {
   const sb = {state: {config: cfg}, today, clone: v => JSON.parse(JSON.stringify(v)), Date, Math, Object, JSON, Array, String, Number};
   sb.todayStr = () => sb.today;

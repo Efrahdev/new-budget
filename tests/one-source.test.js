@@ -149,7 +149,7 @@ test('banks: why a bank moves no balance (Add entry warns in red and asks twice 
 });
 
 test('banks: the one-time update asks once about every link made before, then never again', () => {
-  const f = X.load(SRC, ['cnorm', 'nkey', 'budgetVer', 'budgetSnap', 'sameBudgets', 'budgetHistNext', 'migrateConfig'], {clone: plain, Date, Object, Math, Array, String, todayStr: () => '2026-12-11', cycleKeyOf: d => d.slice(0, 7)});
+  const f = X.load(SRC, ['cnorm', 'nkey', 'budgetVer', 'isBudgetPlan', 'budgetList', 'budgetPlanned', 'budgetSync', 'budgetSnap', 'sameBudgets', 'budgetHistNext', 'migrateConfig'], {clone: plain, Date, Object, Math, Array, String, todayStr: () => '2026-12-11', cycleKeyOf: d => d.slice(0, 7)});
   const cfg = {categories: [], migrations: {roles: 1, guess: 1, budgetHist: 1}, accounts: [acct('a1', 'HDFC ARHAAN', {vault: 'v1', vaultName: 'HDFC ARHAAN'}), {id: 's', name: 'X', pay: true, vault: 'v3'}]};
   const c = f.migrateConfig(cfg);
   assert.equal(c.accounts[0].vaultGuess, true, 'even the very same name'); assert.equal(c.accounts[1].vaultGuess, undefined, 'a stand-in is no link');

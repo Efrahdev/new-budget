@@ -19,7 +19,7 @@ const CFG = {cycleStartDay: 25, migrations: {roles: 1},
 const BASE = ['pad', 'ymd', 'parseYmd', 'r2', 'dayDiff', 'cycleKeyOf', 'cycleRange', 'elapsed', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf'];
 const CTX = BASE.concat(['TIME_KEY', 'owedVal', 'isLiveAcct', 'afterRecord', 'isSched', 'countsLive', 'acctResolver', 'namesDecide', 'isCardPay', 'isInvest', 'isRedeem',
   'rdCost', 'rdTake', 'rdProfit', 'isAtm', 'isDisc', 'moneyMoves', 'cycleTotals', 'ctx', 'INV_PFX', 'invSplit', 'invPack', 'txnBody',
-  'budgetVer', 'budgetFor', 'budgetOf', 'isLumpy', 'catStatus', 'cycleOutlook', 'forChoices', 'splitChoices', 'splitPlan', 'discRowName']);
+  'budgetVer', 'isBudgetPlan', 'budgetList', 'budgetPlanned', 'budgetSync', 'budgetFor', 'budgetOf', 'isLumpy', 'catStatus', 'cycleOutlook', 'forChoices', 'splitChoices', 'splitPlan', 'discRowName']);
 function app(txns, today = TODAY) {
   const cycles = {x: {txns: {}}}; txns.forEach(t => { cycles.x.txns[t.id] = t; });
   const sb = {state: {config: CFG, cycles, balances: {'2026-11-30': {date: '2026-11-30', values: {cash: 20000, b1: 50000}}}}, todayStr: () => today, startDay: () => 25,

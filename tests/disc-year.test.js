@@ -12,7 +12,7 @@ const SRC = X.read('index.html');
 const plain = v => JSON.parse(JSON.stringify(v));
 const ENGINE = ['pad', 'ymd', 'parseYmd', 'dayDiff', 'r2', 'lastDay', 'clampDay', 'dayOf', 'addDays', 'startDay', 'cycleKeyOf', 'MON', 'cycleLabel', 'shiftKey', 'MONTH_KEY', 'forKey', 'budgetKey', 'forText', 'yearOf', 'monthOf', 'cycleRange', 'elapsed', 'TIME_KEY', 'owedVal',
   'isLiveAcct', 'afterRecord', 'isSched', 'countsLive', 'acctResolver', 'namesDecide', 'isCardPay', 'isInvest', 'isRedeem', 'rdCost', 'rdTake', 'rdProfit', 'isAtm',
-  'moneyMoves', 'isDisc', 'cycleTotals', 'ctx', 'isLumpy', 'budgetVer', 'budgetFor', 'budgetOf', 'cycleOutlook', 'DISC_YEAR', 'discBudget', 'discHistNext', 'discYear',
+  'moneyMoves', 'isDisc', 'cycleTotals', 'ctx', 'isLumpy', 'budgetVer', 'isBudgetPlan', 'budgetList', 'budgetPlanned', 'budgetSync', 'budgetFor', 'budgetOf', 'cycleOutlook', 'DISC_YEAR', 'discBudget', 'discHistNext', 'discYear',
   'budgetLeft', 'avgSpend', 'wealthCalc', 'yearFrac', 'discSt'];
 const CATS = () => [{id: 'groc', name: 'Groceries', type: 'Expense', budget: 10000, group: 'Variable'}, {id: 'disc', name: 'Discretionary', type: 'Expense', unplanned: true, budget: 0},
   {id: 'sal', name: 'Salary', type: 'Income', budget: 0}];
