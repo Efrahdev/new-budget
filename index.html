@@ -1128,6 +1128,9 @@ html.kb .calcb{height:38px}
 #eForHint{color:var(--ink-2);line-height:1.45}
 #eForHint .linkbtn{font-size:inherit}
 #ePayHint.nomove{color:var(--bad-ink);font-weight:600}
+/* Save refused because Cash / Bank / Card was not picked: a red ring round the three, and the hint in red, until one is tapped. */
+.field.need #ePaySeg{box-shadow:0 0 0 2px var(--bad)}
+.field.need #ePayHint{color:var(--bad-ink);font-weight:600}
 .emore summary{cursor:pointer;font-size:calc(14.5px*var(--fs,1));font-weight:600;color:var(--accent);list-style:none;display:inline-flex;align-items:center;gap:8px;padding:4px 0}
 .emore summary::-webkit-details-marker{display:none}
 .emore summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .3s var(--ease)}
@@ -8037,7 +8040,26 @@ function chipsShow(box, reset) {
 }
 // ---- How it was paid: Cash (nothing more to pick), Bank (pick an account), Card (pick a card).
 // Bank accounts and cards come from the vault (copied as names only into Setup data, so every phone has them).
-let payMode = 'bank', payAcct = '', payCard = '', payInv = '';
+/* No default way of paying (owner, Dec 2026: "store no default mode, keep it blank, and don't let me save until I pick").
+   A new entry, and the form after "Add another", start with Cash / Bank / Card unpicked and no bank or card chosen. Nothing
+   is remembered from the last entry (the old prefs bank/card are no longer read or written). Save refuses until a way is
+   picked (entryPay, the one check every save goes through: Save, Enter, Add another). The only thing filled in by itself is
+   the bank (or card) when there is exactly one to choose from (payPick), because then there is no choice to make. Editing
+   keeps what the entry was saved with; an older entry saved with no payment must be given one before it saves again.
+   payWas: what Cash/Bank/Card was before a card bill / investment category forced Bank, so switching back restores it
+   (blank stays blank). */
+let payMode = '', payAcct = '', payCard = '', payInv = '', payWas = null;
+const payPick = (list, cur) => list.some(x => x.id === cur) ? cur : list.length === 1 ? list[0].id : '';
+// What saveEntry stores for how it was paid, or the reason it can't save. p: {mode, acct, card, inv, pay, isInv, rd, ty}.
+function entryPay(p) {
+  if (p.isInv) return !p.inv ? {err: 'Choose the investment (add them in Setup → Accounts).', need: 'inv'} : !p.acct ? {err: 'Choose the bank account the money went from.', need: 'acct'} : {acct: p.acct, card: '', invTo: p.inv};
+  if (p.rd) return !p.inv ? {err: 'Choose the investment the money came from (add them in Setup → Accounts).', need: 'inv'} : !p.acct ? {err: 'Choose the bank account the money went into.', need: 'acct'} : {acct: p.acct, card: '', invTo: p.inv};
+  if (p.pay) return !p.card ? {err: 'Choose the card you are paying.', need: 'card'} : !p.acct ? {err: 'Choose the bank account you paid from.', need: 'acct'} : {acct: p.acct, card: p.card, invTo: ''};
+  if (p.mode === 'cash') return {acct: 'cash', card: '', invTo: ''};
+  if (p.mode === 'bank') return p.acct ? {acct: p.acct, card: '', invTo: ''} : {err: "Choose the bank account (add accounts in the vault's Savings accounts).", need: 'acct'};
+  if (p.mode === 'card') return p.card ? {acct: '', card: p.card, invTo: ''} : {err: "Choose the card (add cards in the vault's Credit cards).", need: 'card'};
+  return {err: p.ty === 'Income' ? 'Choose where it was received: Cash, Bank or Card.' : p.ty === 'Transfer' ? 'Choose where it came from: Cash, Bank or Card.' : 'Choose how it was paid: Cash, Bank or Card.', need: 'mode'};
+}
 function payBanks() {
   const am = {}; state.config.accounts.forEach(a => { am[a.id] = a; });
   const list = (state.config.payBanks || []).map(id => am[id]).filter(Boolean);
@@ -8056,7 +8078,9 @@ function renderPay() {
   if (!state.config) return;
   const X = ctx(), cat = $('#eCat').value, c = X.cm[cat], ty = (c && c.type) || 'Expense', pay = isCardPay(cat, X.cm), rd = isRedeem(cat, X.cm), inv = isInvest(cat, X.cm), date = $('#eDate').value;
   const bankOnly = pay || inv || rd;
-  if (bankOnly && payMode !== 'bank') payMode = 'bank'; // card bill or investment: the money leaves (or, money back, comes into) a bank account
+  // Card bill or investment: the money leaves (or, money back, comes into) a bank account, so only Bank is offered.
+  if (bankOnly) { if (payWas === null) payWas = payMode; payMode = 'bank'; }
+  else if (payWas !== null) { payMode = payWas; payWas = null; }
   $('#ePayLbl').textContent = rd ? 'Into' : pay || inv ? 'Paid from' : ty === 'Income' ? 'Received in' : ty === 'Transfer' ? 'From' : 'Paid with';
   $('#eAmtLbl').textContent = rd ? 'Amount received' : 'Amount';
   document.querySelectorAll('#ePaySeg .segb').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === payMode)); b.hidden = bankOnly && b.dataset.v !== 'bank'; });
@@ -8066,8 +8090,8 @@ function renderPay() {
   if (payAcct && !banks.some(a => a.id === payAcct) && X.am[payAcct] && payAcct !== 'cash') banks = [X.am[payAcct]].concat(banks);
   if (payCard && !cards.some(k => k.id === payCard)) cards = [{id: payCard, name: cardName(payCard) || 'Removed card'}].concat(cards);
   const pref = readPref();
-  if ((payMode === 'bank' || pay || rd) && !banks.some(a => a.id === payAcct)) payAcct = (banks.find(a => a.id === pref.bank) || banks[0] || {}).id || '';
-  if ((payMode === 'card' || pay) && !cards.some(k => k.id === payCard)) payCard = (cards.find(k => k.id === pref.card) || cards[0] || {}).id || '';
+  if (payMode === 'bank') payAcct = payPick(banks, payAcct); // never the last-used one: blank unless there is only one
+  if (payMode === 'card' || pay) payCard = payPick(cards, payCard);
   const chip = (id, label, act, on) => `<button type="button" class="chipb" data-act="${act}" data-id="${esc(id)}" aria-pressed="${on}">${esc(label)}</button>`;
   const pc = $('#ePayChips'), keep = pc.dataset.mode === payMode ? pc.scrollLeft : 0;
   pc.dataset.mode = payMode;
@@ -8084,7 +8108,7 @@ function renderPay() {
   paint($('#eInvChips'), inv || rd ? invs.map(a => chip(a.id, a.name, 'e-invpick', a.id === payInv)).join('') : '');
   let h = '';
   const card = cards.find(k => k.id === payCard), invA = X.am[payInv];
-  if (!payMode) h = 'Payment not recorded for this entry. Tap Cash, Bank or Card to set it.';
+  if (!payMode) h = editing ? 'Payment not recorded for this entry. Tap Cash, Bank or Card to set it.' : 'Pick Cash, Bank or Card to save.';
   else if (payMode === 'cash' && !pay) h = acctHint(X, X.res('cash'), 'Cash in hand');
   else if (payMode === 'bank' && !banks.length) h = "No bank accounts yet. Add them in the vault's Savings accounts.";
   else if (payMode === 'bank' && !pay && !inv && !rd && payAcct) h = acctHint(X, X.res(payAcct));
@@ -8097,9 +8121,12 @@ function renderPay() {
     const S = dayOf(card.stmtDay, 1), sd = stmtFor(date, S);
     h = 'Stmt Date ' + fmtDate(sd) + ' · Pay By ' + fmtDate(dueOf(card, sd)) + '.';
   }
+  else if (payMode === 'bank' && !payAcct) h = 'Tap the bank account.';
+  else if (payMode === 'card' && !payCard) h = 'Tap the card.';
   // Item 1: a bank that can move no balance is said in red, and Save asks once more (saveEntry).
   const nm = !isEntry() && (payMode === 'bank' || bankOnly) && payAcct ? bankNoMove(X, X.res(payAcct)) : '';
   $('#ePayHint').textContent = h; $('#ePayHint').hidden = !h; $('#ePayHint').classList.toggle('nomove', !!nm);
+  if (payMode) $('#ePaySeg').parentElement.classList.remove('need'); // the red ring from a refused Save goes once a way is picked
   $('#eRefundLbl').textContent = ty === 'Transfer' && !pay && !inv ? 'Money coming in (e.g. a loan repaid to you), not going out' : 'This is a refund (reduces spending in its category)';
   $('#eRefund').parentElement.hidden = inv || rd; // an investment entry already says which way the money goes
   pc.scrollLeft = keep; chipsShow(pc); chipsShow($('#ePayCardChips')); chipsShow($('#eInvChips'));
@@ -8350,8 +8377,8 @@ function makeTextBox(el) {
     ev.preventDefault(); document.execCommand('insertText', false, ((ev.clipboardData && ev.clipboardData.getData('text/plain')) || '').replace(/\s*\n\s*/g, ' '));
   });
 }
-function focusBox(el) { // focus with the cursor at the end
-  if (!el) return; el.focus();
+function focusBox(el, quiet) { // focus with the cursor at the end (quiet: the page behind does not scroll)
+  if (!el) return; if (quiet) el.focus({preventScroll: true}); else el.focus();
   try { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
 }
 ['eAmt', 'eNote', 'eMember', 'eTag', 'eRdCost'].forEach(id => makeTextBox($('#' + id)));
@@ -8459,14 +8486,15 @@ function openEntry(t) {
   $('#eRdCost').value = rdT ? String(rdCost(t)) : '';
   $('#eRdAll').checked = rdT && !!t.inv && (P => P.V > 0.004 && rdTake(t) >= P.V - 0.5)(redeemPlan(X, t.inv, rdCost(t), false, t.id));
   $('#eRdAll').dataset.was = String($('#eRdAll').checked);
-  // How it was paid. New entries start on Cash; an edited entry shows what it was.
-  payAcct = ''; payCard = ''; payInv = t && t.inv || '';
-  if (!t) payMode = 'bank';
+  // How it was paid. A new entry starts with nothing picked (no default, owner Dec 2026); an edited entry shows what it was.
+  payAcct = ''; payCard = ''; payInv = t && t.inv || ''; payWas = null;
+  $('#ePaySeg').parentElement.classList.remove('need');
+  if (!t) payMode = '';
   else if (isCardPay(t.cat, X.cm)) { payMode = 'bank'; payAcct = X.res(t.acct) || ''; payCard = t.card || ''; }
   else if (t.card) { payMode = 'card'; payCard = t.card; }
   else if (t.acct === 'cash') payMode = 'cash';
   else if (t.acct) { payMode = 'bank'; payAcct = X.res(t.acct); }
-  else payMode = ''; // older entry with no payment recorded: left as it is unless you pick one
+  else payMode = ''; // older entry with no payment recorded: it must be given one (Cash, Bank or Card) before it saves again
   $('#eCat').value = startCat; // $('#eCatText').value = '';  (say-or-type box commented out)
   ['#eCatChips', '#ePayChips', '#ePayCardChips', '#eInvChips'].forEach(sel => { $(sel).scrollLeft = 0; delete $(sel).dataset.mode; });
   entryFor = t ? forKey(t.for, t.date) : ''; entryForOpen = false;
@@ -8476,12 +8504,17 @@ function openEntry(t) {
   $('#eAgain').hidden = !!t; $('#eErr').hidden = true;
   $('#entryForm').scrollTop = 0;
   $('#entryScrim').hidden = false;
-  /* The keyboard belongs to the boxes you tap, never to opening the sheet. On a phone nothing is focused here, so no
-     keyboard appears until you touch Amount, Note or another box. (With a mouse there is no on-screen keyboard to get in
-     the way, so a new entry still starts with the cursor in Amount.) */
+  /* A new entry opens with the cursor in Amount, on every device (owner, Dec 2026: "Amount is at the top left, I have to
+     change hands to tap it every time; let me just start typing"). Any focus left on the screen behind is let go first.
+     The focus is given right here, inside the tap that opened the sheet, because phones raise the keyboard for a focus
+     only while that tap is still being handled (iPhone strictly; Android Chrome for a few seconds). The retry after
+     the sheet has slid in covers a browser that ignored the first one (cursor placed; the keyboard may then need a tap).
+     Editing an entry focuses nothing: you came to change something, not to type a new amount. */
   dropKeyboard();
-  if (!t && !coarse.matches) setTimeout(() => { if (!$('#entryScrim').hidden && !$('#entryForm').contains(document.activeElement)) focusBox($('#eAmt')); }, 30);
+  if (!t) { focusAmount(); setTimeout(() => { if (!$('#entryScrim').hidden && !editing && !$('#entryForm').contains(document.activeElement)) focusAmount(); }, 30); }
 }
+// The cursor at the end of Amount (also after a figure is filled in for you, e.g. Pay from a reminder).
+function focusAmount() { const a = $('#eAmt'); if (a && !$('#entryScrim').hidden) focusBox(a, true); }
 function closeEntry() { $('#entryScrim').hidden = true; editing = null; }
 async function saveEntry(again) {
   let amt = entryAmount($('#eAmt').value); const date = $('#eDate').value, cat = $('#eCat').value, err = $('#eErr'), X = ctx();
@@ -8499,22 +8532,21 @@ async function saveEntry(again) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Choose a date.');
   if (!cat) return fail('Tap a category.');
   const pay = isCardPay(cat, X.cm), inv = isInvest(cat, X.cm), rd = isRedeem(cat, X.cm);
-  let acct = '', card = '', invTo = '', rdC = null, rdTk = null;
-  if (inv) { if (!payInv) return fail('Choose the investment (add them in Setup → Accounts).'); if (!payAcct) return fail('Choose the bank account the money went from.'); acct = payAcct; invTo = payInv; }
-  else if (rd) { // item 2: from an investment into a bank
-    if (!payInv) return fail('Choose the investment the money came from (add them in Setup → Accounts).');
-    if (!payAcct) return fail('Choose the bank account the money went into.');
+  // How it was paid: one check for every way of saving (Save, Enter, Add another), new entries and edits alike.
+  const P = entryPay({mode: payMode, acct: payAcct, card: payCard, inv: payInv, pay, isInv: inv, rd, ty: (X.cm[cat] || {}).type || 'Expense'});
+  if (P.err) {
+    fail(P.err);
+    if (P.need === 'mode') { const f = $('#ePaySeg').parentElement; f.classList.add('need'); dropKeyboard(); reveal(f); }
+    return;
+  }
+  const acct = P.acct, card = P.card, invTo = P.invTo; let rdC = null, rdTk = null;
+  if (rd) { // item 2: from an investment into a bank
     rdC = entryAmount($('#eRdCost').value);
     if (!isFinite(rdC) || rdC < 0) return fail('Type the amount you originally put in for what you took out, like 50000.', $('#eRdCost'));
     rdC = r2(rdC); rdTk = redeemPlan(X, payInv, rdC, $('#eRdAll').checked, editing && editing.id).take;
     // An edit that changes none of the figures keeps how far the investment went down when it was saved.
     if (editing && isRedeem(editing.cat, X.cm) && editing.inv === payInv && Math.abs(rdCost(editing) - rdC) < 0.005 && Math.abs((+editing.amount || 0) - amt) < 0.005 && editing.take != null && String($('#eRdAll').checked) === $('#eRdAll').dataset.was) rdTk = rdTake(editing);
-    acct = payAcct; invTo = payInv; }
-  else if (pay) { if (!payCard) return fail('Choose the card you are paying.'); if (!payAcct) return fail('Choose the bank account you paid from.'); acct = payAcct; card = payCard; }
-  else if (payMode === 'cash') acct = 'cash';
-  else if (payMode === 'bank') { if (!payAcct) return fail("Choose the bank account (add accounts in the vault's Savings accounts)."); acct = payAcct; }
-  else if (payMode === 'card') { if (!payCard) return fail("Choose the card (add cards in the vault's Credit cards)."); card = payCard; }
-  else { acct = editing ? editing.acct || '' : ''; card = editing ? editing.card || '' : ''; }
+  }
   // Item 1: an entry from a bank that can move no balance (not linked to a Wealth account, or no balance recorded) is
   // saved only on a second tap, after the warning in red under Paid with. Entry links don't see balances, so not asked.
   const nm = !isEntry() && acct && acct !== 'cash' ? bankNoMove(X, X.res(acct)) : '';
@@ -8532,15 +8564,17 @@ async function saveEntry(again) {
   if (rd) { t.cost = rdC; t.take = rdTk; } // refund stays on, so an older app also moves the bank up (its "money coming in" rule)
   const wasEditing = editing, oldT = wasEditing ? (X.txns.find(x => x.id === wasEditing.id) || wasEditing) : null;
   if (isEntry()) state.mine[t.id] = 1;
+  if (again) focusAmount(); // the cursor goes back to Amount inside the tap on Add another, so a phone raises its keyboard
   try { await API.putTxn(t, wasEditing ? wasEditing._doc : null); } catch (e) { return fail(writeErr(e)); }
   try { remAfterSave(t, X); } catch (e) { console.error('reminder', e); }
   const pref = readPref();
-  writePref({cat, bank: (payMode === 'bank' || pay || inv) && payAcct ? payAcct : pref.bank || '', card: card || pref.card || '', inv: invTo || pref.inv || ''});
+  writePref({cat, inv: invTo || pref.inv || ''}); // the way it was paid is never remembered (no default, owner Dec 2026)
   const k = budgetKey(t);
   impactToast(k === state.cur ? 'Saved' : 'Saved in ' + cycleLabel(k), oldT, t, X); buzz(12);
-  // Save & add another: the cursor goes back to Amount only if you were typing (keyboard up) or have a mouse. A phone whose
-  // keyboard you already put away stays quiet.
-  if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); entryFor = ''; entryForOpen = false; renderPay(); renderFor(); if (keyboardUp() || !coarse.matches) focusBox($('#eAmt')); else dropKeyboard(); }
+  // Add another: a fresh entry, so Cash/Bank/Card and the bank or card go back to unpicked (the category stays), and the
+  // cursor is in Amount, ready for the next figure.
+  if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); entryFor = ''; entryForOpen = false;
+    payMode = ''; payAcct = ''; payCard = ''; payWas = null; renderPay(); renderFor(); focusAmount(); }
   else closeEntry();
 }
 
@@ -8663,7 +8697,7 @@ document.addEventListener('click', async ev => {
   else if (act === 'pay-card') {
     const X = ctx(), pc = state.config.categories.find(c => isCardPay(c.id, X.cm));
     if (!pc) { toast('Add a Transfer category called "Card bill payment" in Setup first', 'bad'); return; }
-    openEntry(); payCard = b.dataset.card; payMode = 'bank'; setCat(pc.id); $('#eAmt').value = b.dataset.amt; $('#eNote').value = 'Card bill payment';
+    openEntry(); payCard = b.dataset.card; setCat(pc.id); $('#eAmt').value = b.dataset.amt; $('#eNote').value = 'Card bill payment'; focusAmount(); // the bank it's paid from is picked by you
   }
   else if (act === 'add') openEntry();
   else if (act === 'close-entry') closeEntry();
@@ -9941,7 +9975,9 @@ const KB = {max: {}};
 const kbOrient = () => { const t = (screen.orientation && screen.orientation.type) || ''; return t ? (t.indexOf('landscape') === 0 ? 'l' : 'p') : (screen.width > screen.height ? 'l' : 'p'); };
 function editingNow() { const a = document.activeElement; return !!(a && a !== document.body && a.matches && a.matches(EDITING) && !a.matches('select,input[type=date],input[type=file]')); }
 /* THE KEYBOARD RULES (phones). The keyboard is for typing, and only for typing:
-   1. It opens only when YOU touch a text box. Opening a sheet, picking a chip, Cash/Bank/Card or a date never raises it.
+   1. It opens only when YOU touch a text box, with one exception the owner asked for (Dec 2026): opening Add entry for a new
+      entry (and Add another) puts the cursor in Amount, so the keyboard comes up ready for the figure (openEntry). Editing
+      an entry, other sheets, picking a chip, Cash/Bank/Card or a date never raise it.
    2. Picking something (a chip, a Cash/Bank/Card or date button, "More") puts the keyboard away.
    3. If you put it away yourself (back gesture, its own hide key), the box lets go of the focus too. A phone otherwise keeps
       that focus and brings the keyboard straight back on the next tap, wherever that tap lands.
@@ -10394,17 +10430,19 @@ function remPay(key) {
   openEntry();
   const cm = X.cm, cpc = state.config.categories.find(c => isCardPay(c.id, cm));
   const cardId = r.kind === 'card' ? r.card : r.kind === 'vault' && r.vt === 'cards' && cardList().some(k => k.id === r.src) ? r.src : '';
-  if (cardId && cpc) { setCat(cpc.id); payMode = 'bank'; payCard = cardId; payAcct = ''; $('#eNote').value = r.title; }
+  if (cardId && cpc) { payCard = cardId; payAcct = ''; setCat(cpc.id); $('#eNote').value = r.title; }
   else if (r.pay) {
-    const p = r.pay; if (p.cat && cm[p.cat]) setCat(p.cat);
-    payMode = p.mode || ''; payAcct = p.acct ? (X.res(p.acct) || p.acct) : ''; payCard = p.card || ''; payInv = p.inv || '';
+    // The bill's category, note and amount come back; how it was paid does not (no default way of paying, owner Dec 2026):
+    // Cash/Bank/Card and the bank start unpicked. Only the card being paid (a card bill) and the investment are kept.
+    const p = r.pay; payMode = ''; payAcct = ''; payWas = null; payCard = p.cat && isCardPay(p.cat, cm) ? p.card || '' : ''; payInv = p.inv || '';
+    if (p.cat && cm[p.cat]) setCat(p.cat);
     $('#eNote').value = p.note || r.title; $('#eMember').value = p.member || ''; $('#eTag').value = p.tag || '';
     $('#eMore').open = !!(p.member || p.tag);
   } else $('#eNote').value = r.title;
   if (+r.amount > 0) $('#eAmt').value = String(r2(+r.amount)); // exact, so paying it clears the bill (P2.13)
   // A repeating bill (Remind me in N days) is set up again for next time; untick it to stop.
   if (r.kind === 'entry' && r.every) remFill({on: true, when: String(r.every), tag: r.tag || ''});
-  renderPay(); showCalc();
+  renderPay(); showCalc(); focusAmount();
   remPaying = key;
   $('#entryTitle').textContent = 'Pay: ' + r.title;
 }

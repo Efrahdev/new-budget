@@ -165,7 +165,8 @@ test('the live app (afdaf22) reads the row: the bank goes up by what was receive
 
 test('the Add entry form: the investment, the bank it went into and what was put in', () => {
   const save = X.fn(SRC, 'saveEntry'), pay = X.fn(SRC, 'renderPay');
-  assert.match(save, /Choose the investment the money came from/);
+  assert.match(save, /entryPay\(\{mode: payMode, acct: payAcct, card: payCard, inv: payInv, pay, isInv: inv, rd,/); // the investment and bank checks live in entryPay (Dec 2026)
+  assert.match(X.fn(SRC, 'entryPay'), /Choose the investment the money came from/);
   assert.match(save, /Type the amount you originally put in/);
   assert.match(save, /redeemPlan\(X, payInv, rdC, \$\('#eRdAll'\)\.checked, editing && editing\.id\)\.take/);
   assert.match(pay, /\$\('#eRdBox'\)\.hidden = !rd/);
