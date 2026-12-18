@@ -83,7 +83,7 @@ function page(opts = {}) {
   // The page's own state lives in let-bindings; expose them through getters so the test can read and set them.
   const names = ['payMode', 'payAcct', 'payCard', 'payInv', 'payWas'];
   const code = [X.decl(SRC, 'payMode'), X.decl(SRC, 'payPick'), X.fn(SRC, 'entryPay'), X.fn(SRC, 'entryCheck'), X.decl(SRC, 'discAuto'), X.fn(SRC, 'payBanks'), X.fn(SRC, 'renderPay'), X.fn(SRC, 'setPay'),
-    X.fn(SRC, 'openEntry'), X.fn(SRC, 'focusAmount'), X.fn(SRC, 'saveEntry'), X.decl(SRC, 'entryFor'), X.decl(SRC, 'editing')].join('\n') +
+    X.decl(SRC, 'ENTRY_DEFAULT_DISC').replace('= true', '= ' + !!opts.defaultDisc), X.decl(SRC, 'entryStartCat'), X.fn(SRC, 'openEntry'), X.fn(SRC, 'focusAmount'), X.fn(SRC, 'saveEntry'), X.decl(SRC, 'entryFor'), X.decl(SRC, 'editing')].join('\n') +
     `\n;({renderPay, setPay, openEntry, saveEntry, get editing() { return editing; }, ${names.map(n => `get ${n}() { return ${n}; }, set ${n}(v) { ${n} = v; }`).join(', ')}})`;
   const vm = require('node:vm');
   const f = vm.runInNewContext(code, sb, {filename: 'entry-form.js'});

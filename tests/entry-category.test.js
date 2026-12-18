@@ -177,7 +177,7 @@ function page(opts = {}) {
   const code = [X.decl(SRC, 'payMode'), X.decl(SRC, 'payPick'), X.fn(SRC, 'entryPay'), X.fn(SRC, 'entryCheck'), X.fn(SRC, 'payBanks'), X.fn(SRC, 'renderPay'), X.fn(SRC, 'setPay'),
     X.fn(SRC, 'updCardHint'), X.decl(SRC, 'discIds'), X.fn(SRC, 'discTagList'), X.decl(SRC, 'DISC_TAG_DEFAULT'), X.fn(SRC, 'discDefaultTag'), X.decl(SRC, 'discAuto'), X.fn(SRC, 'discTagChips'),
     X.fn(SRC, 'setCat'), X.decl(SRC, 'CAT_MIN'), X.fn(SRC, 'catGrid'), X.fn(SRC, 'fitCatTiles'), X.fn(SRC, 'fillCatChips'),
-    X.fn(SRC, 'openEntry'), X.fn(SRC, 'focusAmount'), X.fn(SRC, 'saveEntry'), X.decl(SRC, 'entryFor'), X.decl(SRC, 'editing')].join('\n') +
+    X.decl(SRC, 'ENTRY_DEFAULT_DISC').replace('= true', '= ' + !!opts.defaultDisc), X.decl(SRC, 'entryStartCat'), X.fn(SRC, 'openEntry'), X.fn(SRC, 'focusAmount'), X.fn(SRC, 'saveEntry'), X.decl(SRC, 'entryFor'), X.decl(SRC, 'editing')].join('\n') +
     `\n;({renderPay, setPay, setCat, openEntry, saveEntry, entryCheck, ${names.map(n => `get ${n}() { return ${n}; }, set ${n}(v) { ${n} = v; }`).join(', ')}})`;
   const f = vm.runInNewContext(code, sb, {filename: 'entry-form.js'});
   const saved = () => log.filter(x => Array.isArray(x) && x[0] === 'putTxn').map(x => x[1]);
@@ -302,7 +302,7 @@ test('Add another clears the category and its Discretionary tag; the next one ne
 test('no stray default category anywhere', () => {
   assert.doesNotMatch(SRC, /pref\.cat\b/, 'the remembered category is never read');
   assert.doesNotMatch(SRC, /writePref\(\{cat\b/, 'nor written');
-  assert.match(X.fn(SRC, 'openEntry'), /const startCat = t \? t\.cat : '';/);
+  assert.match(X.fn(SRC, 'openEntry'), /const startCat = t \? t\.cat : entryStartCat\(\);/, 'a new entry starts where entryStartCat says (nothing, unless the temporary switch is on)');
   assert.doesNotMatch(X.fn(SRC, 'openEntry'), /categories\[0\]/, 'not the first category either');
 });
 
@@ -314,4 +314,50 @@ test('Amount asks for the number keyboard (digits and a point for paise), and no
   assert.doesNotMatch(SRC, /eAmt['"]?\)?\.setAttribute\(['"]inputmode/);
   assert.doesNotMatch(SRC, /#eAmt[^;\n]*inputMode/);
   assert.match(tag, /enterkeyhint="next"/, 'Next still adds a plus where the keyboard has one');
+});
+
+/* ---- the temporary Discretionary start (owner, 18 Dec 2026), behind ENTRY_DEFAULT_DISC ---- */
+test('the switch: one line, on for now, and every test above runs with it off (the 16 Dec behaviour to go back to)', () => {
+  assert.match(SRC, /\nconst ENTRY_DEFAULT_DISC = (true|false);\n/);
+  assert.match(X.decl(SRC, 'entryStartCat'), /ENTRY_DEFAULT_DISC \? discIds\(\)\[0\] \|\| '' : ''/);
+});
+
+test('switch on: a new entry opens on Discretionary with the Kashmir tag; Cash/Bank/Card still blank', () => {
+  const P = page({defaultDisc: true});
+  P.f.openEntry();
+  assert.equal(P.$('#eCat').value, 'disc');
+  assert.deepEqual(P.lit(), ['disc']);
+  assert.equal(P.$('#eTag').value, 'Kashmir trip');
+  assert.equal(P.$('#eDiscTagBox').hidden, false);
+  assert.equal(P.f.payMode, '', 'how it was paid is still yours to pick');
+});
+
+test('switch on: saves as Discretionary + Kashmir once paid with is picked; Add another opens on them again', async () => {
+  const P = page({defaultDisc: true});
+  P.f.openEntry(); P.$('#eAmt').value = '1200';
+  await P.f.saveEntry(true);
+  assert.deepEqual(P.saved(), [], 'still refused until Cash/Bank/Card is picked');
+  P.f.setPay('cash');
+  await P.f.saveEntry(true);
+  assert.equal(P.saved().length, 1); assert.equal(P.saved()[0].cat, 'disc'); assert.equal(P.saved()[0].tag, 'Kashmir trip');
+  assert.equal(P.$('#eCat').value, 'disc', 'Add another: Discretionary again');
+  assert.equal(P.$('#eTag').value, 'Kashmir trip', 'and the Kashmir tag again');
+  P.$('#eTag').value = 'Gold'; P.$('#eAmt').value = '500'; P.f.setPay('cash');
+  await P.f.saveEntry(true);
+  assert.equal(P.saved()[1].tag, 'Gold');
+  assert.equal(P.$('#eTag').value, 'Kashmir trip', 'a tag changed for one entry does not stick to the next');
+});
+
+test('switch on: changing the category takes the Kashmir tag off; edits keep their own category and tag', () => {
+  const P = page({defaultDisc: true});
+  P.f.openEntry(); P.f.setCat('groc');
+  assert.equal(P.$('#eTag').value, '');
+  const Q = page({defaultDisc: true});
+  Q.f.openEntry({id: 't1', date: '2026-12-10', amount: 450, cat: 'fuel', acct: 'b1', card: '', tag: ''});
+  assert.equal(Q.$('#eCat').value, 'fuel'); assert.equal(Q.$('#eTag').value, '');
+});
+
+test('switch on: Pay on a reminder or a card bill opens on its own category, never on Discretionary', () => {
+  assert.match(X.fn(SRC, 'remPay'), /openEntry\(\); setCat\(''\);/);
+  assert.match(SRC, /openEntry\(\); payCard = b\.dataset\.card; setCat\(pc\.id\);/);
 });

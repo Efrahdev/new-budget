@@ -8791,6 +8791,14 @@ function impactToast(head, oldT, newT, X0) {
 
 /* ---------- entry sheet ---------- */
 let editing = null, delArmed = false;
+/* TEMPORARY (owner, 18 Dec 2026: "for the next few days I'll be creating lots of discretionary payments; by default select
+   Discretionary and Kashmir as the tag"). While ENTRY_DEFAULT_DISC is true, a new entry (the + button, and Add another)
+   opens on Discretionary, and setCat picks its default tag (discDefaultTag: his Kashmir tag). Cash/Bank/Card still start
+   blank, edits keep their own category, and Pay on a card bill or a reminder still opens on the bill's own category.
+   TO SWITCH BACK: set ENTRY_DEFAULT_DISC = false (and bump CACHE in sw.js); new entries then open with no category again,
+   as decided on 16 Dec 2026. tests/entry-category.test.js checks both settings. */
+const ENTRY_DEFAULT_DISC = true;
+const entryStartCat = () => ENTRY_DEFAULT_DISC ? discIds()[0] || '' : '';
 function openEntry(t) {
   ensureInvestCat();
   const X = ctx(); editing = t || null; delArmed = false;
@@ -8801,7 +8809,7 @@ function openEntry(t) {
      the cards", and it is mandatory). Not the last one used, not the first in Setup. Edits keep their own category. The
      shortcuts that open the form FOR a category still set it: Pay on a card bill (card bill payment), Pay on a reminder
      (the bill's own category) and + Add on the Discretionary tab (Discretionary). */
-  const startCat = t ? t.cat : '';
+  const startCat = t ? t.cat : entryStartCat();
   $('#eNote').value = t ? t.note || '' : ''; $('#eMember').value = t ? t.member || '' : ''; $('#eTag').value = t ? t.tag || '' : '';
   $('#eRefund').checked = !!(t && t.refund);
   const rdT = !!t && isRedeem(t.cat, X.cm);
@@ -8819,7 +8827,7 @@ function openEntry(t) {
   else if (t.acct === 'cash') payMode = 'cash';
   else if (t.acct) { payMode = 'bank'; payAcct = X.res(t.acct); }
   else payMode = ''; // older entry with no payment recorded: it must be given one (Cash, Bank or Card) before it saves again
-  $('#eCat').value = startCat; // $('#eCatText').value = '';  (say-or-type box commented out)
+  $('#eCat').value = t ? startCat : ''; // a new entry moves ONTO its start category in setCat below, so Discretionary gets its default tag  (say-or-type box commented out)
   ['#eCatChips', '#ePayChips', '#ePayCardChips', '#eInvChips'].forEach(sel => { $(sel).scrollLeft = 0; delete $(sel).dataset.mode; });
   entryFor = t ? forKey(t.for, t.date) : ''; entryForOpen = false; entrySplit = {on: false, k: ''}; $('#eSplitAmt').value = '';
   $('#entryScrim').hidden = false; // shown first so the rows can measure themselves
@@ -8909,7 +8917,7 @@ async function saveEntry(again) {
   // Add another: a fresh entry, so the category, Cash/Bank/Card and the bank or card all go back to unpicked (no defaults,
   // owner Dec 2026), a Discretionary tag goes with its category, and the cursor is in Amount, ready for the next figure.
   if (again) { $('#eAmt').value = ''; $('#eAmtCalc').textContent = ''; $('#eNote').value = ''; $('#eRefund').checked = false; $('#eRdCost').value = ''; $('#eRdAll').checked = false; err.hidden = true; remFill({on: false}); entryFor = ''; entryForOpen = false; entrySplit = {on: false, k: ''}; $('#eSplitAmt').value = '';
-    payMode = ''; payAcct = ''; payCard = ''; payWas = null; if (discIds().includes(cat)) $('#eTag').value = ''; setCat(''); renderPay(); renderFor(); focusAmount(); }
+    payMode = ''; payAcct = ''; payCard = ''; payWas = null; if (discIds().includes(cat)) $('#eTag').value = ''; setCat(''); setCat(entryStartCat()); renderPay(); renderFor(); focusAmount(); }
   else closeEntry();
 }
 
@@ -10774,7 +10782,7 @@ function remPay(key) {
   const X = ctx(), now = Date.now(), r = remActive(remAll(X), now).find(x => x.key === key);
   if (!r) { toast('That reminder is already done.'); return; }
   $('#remScrim').hidden = true;
-  openEntry();
+  openEntry(); setCat(''); // a reminder opens on its own category or none, never the temporary Discretionary start (ENTRY_DEFAULT_DISC)
   const cm = X.cm, cpc = state.config.categories.find(c => isCardPay(c.id, cm));
   const cardId = r.kind === 'card' ? r.card : r.kind === 'vault' && r.vt === 'cards' && cardList().some(k => k.id === r.src) ? r.src : '';
   if (cardId && cpc) { payCard = cardId; payAcct = ''; setCat(cpc.id); $('#eNote').value = r.title; }
